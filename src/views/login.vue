@@ -69,12 +69,17 @@ function fazerLogin() {
       <div class="login-marca">
         <!-- Ajuste o nome/extensão do arquivo conforme salvou em src/assets/ -->
         <img
-          src="../assets/logoThe.jpeg"
+          src="../assets/logo-marca.png"
           alt="Logo The Recycling"
-          class="login-logo"
+          class="logo-marca"
+        />
+        <img
+          src="../assets/logo-nome.png"
+          alt="Logo The Recycling"
+          class="logo-nome"
         />
 
-        <h1>The Recycling Flow</h1>
+        <!-- <h1>The Recycling Flow</h1> -->
         <p class="login-subtitulo">Gamificação da Reciclagem</p>
         <p class="login-slogan">Recicle. Ganhe. Transforme.</p>
       </div>
@@ -162,18 +167,31 @@ function fazerLogin() {
 }
 
 .login-marca {
-  width: 100%;
-  max-width: 440px;
-  text-align: left;
-  z-index: 1;
+  max-width: 400px;
+  text-align: center;
+  z-index:1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5;
  
 }
 /* Criei o estilo logo */
-.login-logo{
+.logo-nome{
   width: 250px;
   height: auto;
   object-fit: contain;
-  margin: 0 auto 25px auto;
+  display: block;
+  margin:-85px auto;
+
+}
+.logo-marca{
+  width: 250px;
+  height: auto;
+  object-fit: contain;
+  display:block;
+  margin: 0 auto;
 
 }
 
