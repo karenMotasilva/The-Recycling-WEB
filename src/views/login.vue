@@ -12,7 +12,25 @@ const erro = ref('')
 const sucesso = ref('')
 const mostrarCadastro = ref(false)
 
-async function fazerLogin() {
+function aoCadastrar(usuario) {
+  const usuarios = JSON.parse(
+    localStorage.getItem('usuariosCadastrados') || '[]'
+  )
+
+  usuarios.push(usuario)
+
+  localStorage.setItem(
+    'usuariosCadastrados',
+    JSON.stringify(usuarios)
+  )
+
+  mostrarCadastro.value = false
+  email.value = usuario.email
+  senha.value = ''
+
+  sucesso.value = `Conta criada para ${usuario.nome}! Agora faça login.`
+}
+function fazerLogin() {
   erro.value = ''
   sucesso.value = ''
 
@@ -21,19 +39,27 @@ async function fazerLogin() {
     return
   }
 
-  try {
-    // TODO: Chamar API de login e redirecionar (ex: router.push('/inicio'))
-    console.log('Login:', { email: email.value })
-  } catch (e) {
-    erro.value = 'E-mail ou senha inválidos.'
-  }
-}
+  const usuarios = JSON.parse(
+    localStorage.getItem('usuariosCadastrados') || '[]'
+  )
 
-function aoCadastrar(usuario) {
-  mostrarCadastro.value = false
-  email.value = usuario.email
-  senha.value = ''
-  sucesso.value = `Conta criada para ${usuario.nome}! Agora faça login.`
+  const usuario = usuarios.find(item =>
+    item.email === email.value.trim().toLowerCase() &&
+    item.senha === senha.value
+  )
+
+  if (!usuario) {
+    erro.value = 'E-mail ou senha inválidos.'
+    return
+  }
+  localStorage.setItem(
+    'usuarioLogado',
+    JSON.stringify({
+      nome: usuario.nome,
+      email: usuario.email
+    })
+  )
+  router.push('/inicio')
 }
 </script>
 
@@ -43,7 +69,7 @@ function aoCadastrar(usuario) {
       <div class="login-marca">
         <!-- Ajuste o nome/extensão do arquivo conforme salvou em src/assets/ -->
         <img
-          src="../assets/logo.png"
+          src="../assets/logoThe.jpeg"
           alt="Logo The Recycling"
           class="login-logo"
         />
@@ -132,6 +158,7 @@ function aoCadastrar(usuario) {
   overflow: hidden;
   background-color: #dff1f0;
   color: var(--texto-principal);
+  
 }
 
 .login-marca {
@@ -139,6 +166,15 @@ function aoCadastrar(usuario) {
   max-width: 440px;
   text-align: left;
   z-index: 1;
+ 
+}
+/* Criei o estilo logo */
+.login-logo{
+  width: 250px;
+  height: auto;
+  object-fit: contain;
+  margin: 0 auto 25px auto;
+
 }
 
 

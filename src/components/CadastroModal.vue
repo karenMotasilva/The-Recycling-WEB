@@ -52,10 +52,10 @@ async function enviarCadastro() {
   carregando.value = true
 
   try {
-    // TODO: Integrar com a API de cadastro
     emit('cadastrado', {
       nome: form.nome.trim(),
-      email: form.email.trim()
+      email: form.email.trim().toLocaleLowerCase(),
+      senha: form.senha
     })
     limparFormulario()
   } catch (e) {

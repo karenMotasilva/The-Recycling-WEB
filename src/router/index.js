@@ -5,7 +5,7 @@ import telaInicial from '../views/telaInicial.vue'
 import perfil from '../views/perfil.vue'
 import recompensas from '../views/recompensas.vue'
 import ranking from '../views/ranking.vue'
-import relatorioEsg from '../views/relatorioESG.vue'
+import relatorioESG from '../views/relatorioESG.vue'
 
 const rotas =[{
     path: '/',
@@ -33,7 +33,7 @@ const rotas =[{
 },
 {
     path: '/relatorioESG',
-    component: relatorioEsg
+    component: relatorioESG
 }
 ]
 

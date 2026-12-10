@@ -88,6 +88,9 @@ p {
 
 .pagina {
   padding: 30px;
+  background-color: #F0F7F7;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
 
 .titulo-pagina {
@@ -680,6 +683,176 @@ p {
   background-color: var(--verde-menta);
   color: var(--azul-profundo);
 }
+/* Filtros de período */
+
+.esg-filtros {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 25px;
+}
+
+.esg-filtros button {
+  border: none;
+  padding: 11px 28px;
+  background: #b8dfe4;
+  color: var(--texto-secundario);
+  border-radius: var(--raio-botao);
+}
+
+.esg-filtros button.ativo {
+  background: var(--verde-azulado);
+  color: var(--branco);
+}
+
+.esg-painel {
+  margin-left: auto;
+  color: var(--verde-azulado);
+  font-weight: bold;
+}
+
+/* Organização dos cartões */
+
+.esg-conteudo {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 25px;
+}
+
+/* Gráfico */
+
+.esg-grafico {
+  background-color: var(--branco);
+  padding: 25px;
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra);
+}
+
+.esg-grafico-conteudo {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 25px;
+  padding: 30px 0;
+}
+
+.esg-circulo {
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  border: 18px solid var(--verde-menta);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--azul-profundo);
+  font-weight: bold;
+}
+
+.esg-legenda {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.esg-legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.esg-legenda-item i {
+  color: var(--verde-azulado);
+}
+
+/* Card do relatório */
+
+.esg-card-relatorio {
+  background-color: var(--branco);
+  padding: 28px;
+  border-radius: var(--raio-cartao);
+  box-shadow: var(--sombra);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.esg-card-relatorio > i {
+  font-size: 30px;
+  color: var(--verde-azulado);
+  margin-bottom: 25px;
+}
+
+.esg-card-relatorio h2 {
+  font-size: 21px;
+  margin-bottom: 15px;
+}
+
+.esg-card-relatorio button {
+  margin-top: auto;
+  width: 100%;
+}
+
+.esg-card-relatorio small {
+  margin-top: 25px;
+  color: var(--texto-secundario);
+}
+
+@media (max-width: 900px) {
+  .esg-conteudo {
+    grid-template-columns: 1fr;
+  }
+
+  .esg-grafico-conteudo {
+    flex-wrap: wrap;
+  }
+}
+/* Estado sem dados */
+
+.esg-sem-dados {
+  min-height: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  text-align: center;
+  padding: 25px;
+}
+
+.esg-sem-dados i {
+  font-size: 45px;
+  color: var(--verde-azulado);
+}
+
+.esg-sem-dados p {
+  max-width: 350px;
+}
+
+/* Informações dos resíduos */
+
+.esg-legenda-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  padding: 12px;
+  border-bottom: 1px solid var(--borda);
+}
+
+.esg-legenda-item strong {
+  color: var(--azul-profundo);
+}
+
+/* Botão indisponível */
+
+.esg-card-relatorio button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+
 
 
 /* =========================================
