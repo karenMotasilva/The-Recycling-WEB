@@ -87,9 +87,10 @@ p {
 }
 
 .pagina {
-  padding: 30px;
-  background-color: #F0F7F7;
+  width: 100%;
   min-height: 100vh;
+  padding: 35px 40px;
+  background-color: var(--fundo-claro);
   box-sizing: border-box;
 }
 
@@ -166,8 +167,6 @@ p {
   background-color: var(--fundo-claro);
   color: var(--verde-azulado);
 }
-
-/* Página atualmente selecionada */
 
 .navegacao a.router-link-active {
   background-color: var(--verde-menta);
@@ -270,7 +269,7 @@ p {
   border: none;
   border-radius: var(--raio-botao);
 
-  padding: 5px 5px;
+  padding: 13px 22px;
   font-weight: bold;
 
   transition: 0.2s;
@@ -289,6 +288,8 @@ p {
 
   padding: 12px 20px;
   font-weight: bold;
+
+  transition: 0.2s;
 }
 
 .botao-secundario:hover {
@@ -309,8 +310,10 @@ p {
 
 .login-lateral {
   flex: 1;
-  background-color: var(--verde-azulado);
-  color: var(--branco);
+  position: relative;
+  overflow: hidden;
+  background-color: #dff1f0;
+  color: var(--texto-principal);
 
   display: flex;
   flex-direction: column;
@@ -321,31 +324,93 @@ p {
   text-align: center;
 }
 
-.login-lateral h1 {
-  color: var(--branco);
-  font-size: 38px;
-  margin-bottom: 15px;
-}
-
-.login-lateral p {
-  color: var(--branco);
+.login-marca {
   max-width: 400px;
+  text-align: center;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
 }
 
-.login-formulario {
+.logo-marca {
+  width: 250px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+  mix-blend-mode: multiply;
+}
+
+.logo-nome {
+  width: 250px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+  margin: -85px auto;
+  mix-blend-mode: multiply;
+}
+
+.login-lateral h1 {
+  color: var(--verde-azulado);
+  font-size: 34px;
+  margin-bottom: 8px;
+}
+
+.login-subtitulo {
+  color: var(--texto-principal);
+  font-size: 18px;
+  margin-bottom: 14px;
+}
+
+.login-slogan {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+.folha-esquerda,
+.folha-direita {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.folha-esquerda {
+  left: 0;
+}
+
+.folha-direita {
+  right: 0;
+}
+
+.login-direita {
   flex: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30px 24px;
+}
 
-  padding: 50px;
-  max-width: 600px;
+.login-formulario {
+  width: 100%;
+  max-width: 390px;
   margin: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .login-formulario h2 {
   font-size: 30px;
   margin-bottom: 10px;
+}
+
+.login-descricao {
+  font-size: 14px;
+  margin-bottom: 24px;
 }
 
 .login-formulario form {
@@ -363,16 +428,17 @@ p {
 .campo-formulario label {
   font-size: 14px;
   font-weight: bold;
+  color: var(--texto-principal);
 }
 
 .campo-formulario input,
 .campo-formulario select {
   width: 100%;
   padding: 13px;
-
+  background-color: var(--branco);
+  color: var(--texto-principal);
   border: 1px solid var(--borda);
   border-radius: var(--raio-botao);
-
   outline: none;
 }
 
@@ -382,13 +448,238 @@ p {
   box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.12);
 }
 
+.campo-formulario input[readonly] {
+  background-color: var(--fundo-claro);
+  color: var(--texto-secundario);
+}
+
 .campo-obrigatorio {
   color: #D94B4B;
 }
 
-.login-formulario .botao-principal {
+.campo-senha {
+  position: relative;
+}
+
+.campo-senha input {
+  padding-right: 44px;
+}
+
+.botao-olho {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  font-size: 18px;
+}
+
+.login-formulario .botao-principal,
+.botao-arredondado {
   width: 100%;
-  margin-top: 10px;
+  border-radius: 999px;
+  padding: 14px 22px;
+  margin-top: 6px;
+}
+
+.login-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.link-criar-conta {
+  background: none;
+  border: none;
+  color: var(--verde-azulado);
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.link-criar-conta:hover {
+  color: var(--azul-profundo);
+}
+
+.link-esqueci-senha {
+  background: none;
+  border: none;
+  color: var(--texto-secundario);
+  font-size: 13px;
+}
+
+.link-esqueci-senha:hover {
+  color: var(--verde-azulado);
+}
+
+.alerta {
+  padding: 10px 14px;
+  border-radius: var(--raio-botao);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.alerta-sucesso {
+  background-color: var(--verde-menta);
+  color: var(--azul-profundo);
+}
+
+.alerta-erro {
+  background-color: #FDE8E8;
+  color: #B42318;
+}
+
+.login-rodape {
+  font-size: 11px;
+  color: var(--texto-secundario);
+}
+
+
+/* =========================================
+   POPUPS / MODAIS
+   Arquivos: CadastroModal.vue e
+   EsqueciSenhaModal.vue
+========================================= */
+
+.modal-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: rgba(18, 59, 70, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-cartao {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background-color: var(--branco);
+  color: var(--texto-principal);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-cartao);
+  box-shadow: 0 12px 32px rgba(18, 59, 70, 0.22);
+  padding: 28px;
+}
+
+.modal-cartao-abas {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Barra das duas abas (Usuário / Condomínio) */
+.modal-abas {
+  display: flex;
+  width: 100%;
+  border-bottom: 1px solid var(--borda);
+  flex-shrink: 0;
+}
+
+.modal-aba {
+  flex: 1;
+  padding: 15px 12px;
+  border: none;
+  background-color: var(--branco);
+  color: var(--azul-profundo);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  transition: 0.2s;
+}
+
+.modal-aba:first-child {
+  border-right: 1px solid var(--borda);
+}
+
+.modal-aba:hover:not(.ativa) {
+  background-color: var(--fundo-claro);
+  color: var(--verde-azulado);
+}
+
+.modal-aba.ativa {
+  background-color: var(--verde-azulado);
+  color: var(--branco);
+}
+
+.modal-corpo {
+  padding: 24px 28px 28px;
+  overflow-y: auto;
+}
+
+.modal-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.modal-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--azul-profundo);
+}
+
+.modal-titulo i {
+  color: var(--verde-azulado);
+}
+
+.modal-subtitulo {
+  font-size: 13px;
+  color: var(--texto-secundario);
+  margin-top: 4px;
+}
+
+.modal-fechar {
+  background: transparent;
+  border: none;
+  font-size: 26px;
+  line-height: 1;
+  color: var(--texto-secundario);
+  padding: 0 4px;
+}
+
+.modal-fechar:hover {
+  color: var(--azul-profundo);
+}
+
+.modal-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.modal-acoes {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.modal-acoes .botao-principal,
+.modal-acoes .botao-secundario {
+  flex: 1;
+  padding: 12px 20px;
+}
+
+.popup-enter-active,
+.popup-leave-active {
+  transition: opacity 0.2s ease;
+}
+
+.popup-enter-from,
+.popup-leave-to {
+  opacity: 0;
 }
 
 
@@ -458,7 +749,6 @@ p {
   color: var(--verde-azulado);
 }
 
-
 /* =========================================
    TELA DE PERFIL
    Arquivo: Perfil.vue
@@ -516,40 +806,29 @@ p {
 
 
 /* =========================================
-   THE RECYCLING
    TELA DE RECOMPENSAS
+   Arquivo: Recompensas.vue
 ========================================= */
-.pagina {
-  width: 100%;
-  min-height: 100%;
-  padding: 35px 40px;
-  background: #EAF5F6;
-  box-sizing: border-box;
-}
-
-/* CABEÇALHO */
 
 .recompensas-cabecalho {
   margin-bottom: 32px;
 }
 
 .recompensas-cabecalho h1 {
-  color: #26383D;
+  color: var(--texto-principal);
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 8px;
 }
 
 .recompensas-cabecalho p {
-  color: #7B898D;
+  color: var(--texto-secundario);
   font-size: 15px;
   margin: 0;
 }
 
-/* SALDO DE PONTOS */
-
 .recompensas-saldo {
-  background: #FFFFFF;
+  background: var(--branco);
   border-radius: 12px;
   padding: 22px 28px;
   display: flex;
@@ -567,27 +846,25 @@ p {
 
 .saldo-icone {
   font-size: 30px;
-  color: #7B898D;
+  color: var(--texto-secundario);
 }
 
 .saldo-conteudo span {
-  color: #7B898D;
+  color: var(--texto-secundario);
   font-size: 15px;
 }
 
 .saldo-conteudo h2 {
-  color: #087F8C;
+  color: var(--verde-azulado);
   font-size: 28px;
   margin: 5px 0 0;
   font-weight: 700;
 }
 
 .recompensas-saldo > p {
-  color: #7B898D;
+  color: var(--texto-secundario);
   font-size: 16px;
 }
-
-/* RECOMPENSAS DISPONÍVEIS */
 
 .recompensas-secao {
   margin-bottom: 38px;
@@ -595,7 +872,7 @@ p {
 
 .recompensas-secao h2,
 .historico-cabecalho h2 {
-  color: #26383D;
+  color: var(--texto-principal);
   font-size: 21px;
   font-weight: 700;
   margin-bottom: 18px;
@@ -607,10 +884,8 @@ p {
   gap: 22px;
 }
 
-/* CARDS */
-
 .recompensa-card {
-  background: #FFFFFF;
+  background: var(--branco);
   border-radius: 13px;
   padding: 0 0 18px;
   overflow: hidden;
@@ -622,8 +897,6 @@ p {
 .recompensa-card:hover {
   transform: translateY(-3px);
 }
-
-/* BANNERS */
 
 .recompensa-banner {
   position: relative;
@@ -637,7 +910,7 @@ p {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  color: #FFFFFF;
+  color: var(--branco);
   border-radius: 12px;
   box-sizing: border-box;
 }
@@ -647,7 +920,7 @@ p {
   position: absolute;
   inset: 0;
   width: 68%;
-  background: #087F8C;
+  background: var(--verde-azulado);
   clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
 }
 
@@ -660,13 +933,13 @@ p {
 .recompensa-banner h3 {
   font-size: 18px;
   margin: 0 0 5px;
-  color: #FFFFFF;
+  color: var(--branco);
 }
 
 .recompensa-banner p {
   font-size: 15px;
   margin: 0 0 5px;
-  color: #FFFFFF;
+  color: var(--branco);
 }
 
 .recompensa-banner span {
@@ -674,29 +947,25 @@ p {
   color: #E0F5F2;
 }
 
-/* FOTOGRAFIAS */
-
 .banner-supermercado {
-  background-image: url('../src//assets/supermercado.webp');
+  background-image: url('./assets/supermercado.webp');
 }
 
 .banner-farmacia {
-  background-image: url('../src//assets/farmacia.jpeg');
+  background-image: url('./assets/farmacia.jpeg');
 }
 
 .banner-lanchonete {
-  background-image: url('../src/assets/lanche.png');
+  background-image: url('./assets/lanche.png');
 }
 
 .banner-energia {
-  background-image: url('../src//assets//energia.jpg');
+  background-image: url('./assets/energia.jpg');
 }
 
 .recompensa-icone {
   display: none;
 }
-
-/* BOTÃO DE RESGATE */
 
 .botao-resgatar {
   width: calc(100% - 36px);
@@ -705,7 +974,7 @@ p {
   border: none;
   border-radius: 10px;
   background: #DDF1EF;
-  color: #087F8C;
+  color: var(--verde-azulado);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -713,7 +982,7 @@ p {
 }
 
 .botao-resgatar:hover:not(:disabled) {
-  background: #BFE9DE;
+  background: var(--verde-menta);
 }
 
 .botao-resgatar:disabled {
@@ -722,10 +991,8 @@ p {
   cursor: not-allowed;
 }
 
-/* HISTÓRICO */
-
 .historico-recompensas {
-  background: #FFFFFF;
+  background: var(--branco);
   border-radius: 12px;
   padding: 22px;
   box-shadow: 0 3px 12px rgba(18, 59, 70, 0.04);
@@ -743,18 +1010,16 @@ p {
 }
 
 .historico-cabecalho p {
-  color: #7B898D;
+  color: var(--texto-secundario);
   font-size: 14px;
   margin: 0;
 }
 
 .historico-cabecalho span {
-  color: #087F8C;
+  color: var(--verde-azulado);
   font-size: 13px;
   font-weight: 600;
 }
-
-/* TABELA */
 
 .historico-tabela {
   width: 100%;
@@ -792,11 +1057,9 @@ p {
 }
 
 .historico-tabela td:last-child {
-  color: #087F8C;
+  color: var(--verde-azulado);
   font-weight: 700;
 }
-
-/* MENSAGENS */
 
 .recompensas-mensagem {
   padding: 14px;
@@ -822,39 +1085,6 @@ p {
   cursor: pointer;
 }
 
-/* RESPONSIVIDADE */
-
-@media (max-width: 1100px) {
-  .recompensas-lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .pagina {
-    padding: 25px;
-  }
-}
-
-@media (max-width: 700px) {
-  .recompensas-lista {
-    grid-template-columns: 1fr;
-  }
-
-  .recompensas-saldo {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .historico-cabecalho {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .pagina {
-    padding: 20px 15px;
-  }
-}
 
 /* =========================================
    TELA DE RANKING
@@ -918,12 +1148,6 @@ p {
    TELA DE RELATÓRIO ESG
    Arquivo: RelatorioESG.vue
 ========================================= */
-/* =========================================
-   TELA DE RELATÓRIO ESG
-   Arquivo: RelatorioESG.vue
-========================================= */
-
-/* CABEÇALHO ESG */
 
 .esg-cabecalho {
   display: flex;
@@ -947,8 +1171,6 @@ p {
   background: var(--verde-azulado);
   color: var(--branco);
 }
-
-/* FILTROS */
 
 .esg-filtros {
   display: flex;
@@ -979,8 +1201,6 @@ p {
   font-weight: bold;
 }
 
-/* INDICADORES */
-
 .esg-indicadores {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1002,15 +1222,16 @@ p {
 }
 
 .indicador-icone {
-  width: 42px;
-  height: 42px;
+  width: 45px;
+  height: 45px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  background: var(--fundo-claro);
-  color: var(--verde-azulado);
-  border-radius: 10px;
-  margin-bottom: 15px;
+  justify-content: center;
+  background: var(--verde-menta);
+  color: var(--azul-profundo);
+  border-radius: 12px;
+  font-size: 20px;
+  margin-bottom: 12px;
 }
 
 .esg-indicador h2 {
@@ -1024,15 +1245,11 @@ p {
   font-size: 12px;
 }
 
-/* CONTEÚDO INFERIOR */
-
 .esg-conteudo {
   display: grid;
   grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.9fr);
   gap: 25px;
 }
-
-/* GRÁFICO */
 
 .esg-grafico {
   background: var(--branco);
@@ -1067,8 +1284,6 @@ p {
   padding: 15px 0;
 }
 
-/* GRÁFICO DE ROSCA */
-
 .grafico-rosca {
   width: 235px;
   height: 235px;
@@ -1099,8 +1314,6 @@ p {
   color: var(--texto-secundario);
   font-size: 13px;
 }
-
-/* LEGENDA */
 
 .esg-legenda {
   flex: 1;
@@ -1157,8 +1370,6 @@ p {
   font-size: 13px;
 }
 
-/* SEM DADOS */
-
 .esg-sem-dados {
   min-height: 230px;
   display: flex;
@@ -1182,9 +1393,6 @@ p {
   max-width: 320px;
   font-size: 13px;
 }
-/* =========================================
-   BOTÃO PAINEL ESG
-========================================= */
 
 .botao-painel-esg {
   display: flex;
@@ -1206,39 +1414,16 @@ p {
   transform: translateY(-2px);
 }
 
-/* =========================================
-   ÍCONES DOS INDICADORES ESG
-========================================= */
-
-.indicador-icone {
-  width: 45px;
-  height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--verde-menta);
-  color: var(--azul-profundo);
-  border-radius: 12px;
-  font-size: 20px;
-  margin-bottom: 12px;
-}
-
-/* ÍCONE DO TÍTULO DO GRÁFICO */
-
 .cartao-titulo i {
   color: var(--verde-azulado);
   margin-right: 8px;
 }
 
-/* ÍCONE DO RELATÓRIO */
-
 .relatorio-icone {
-  font-size: 32px;
   color: var(--verde-azulado);
-  margin-bottom: 12px;
+  font-size: 30px;
+  margin-bottom: 20px;
 }
-
-/* CARD DO RELATÓRIO */
 
 .esg-card-relatorio {
   background: var(--branco);
@@ -1247,12 +1432,6 @@ p {
   box-shadow: var(--sombra);
   display: flex;
   flex-direction: column;
-}
-
-.relatorio-icone {
-  color: var(--verde-azulado);
-  font-size: 30px;
-  margin-bottom: 20px;
 }
 
 .esg-card-relatorio h3 {
@@ -1297,7 +1476,24 @@ p {
   color: var(--texto-secundario);
 }
 
-/* RESPONSIVIDADE ESG */
+/* =========================================
+   RESPONSIVIDADE
+   Todas as telas
+========================================= */
+
+@media (max-width: 1100px) {
+  .recompensas-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .esg-indicadores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .pagina {
+    padding: 25px;
+  }
+}
 
 @media (max-width: 1000px) {
   .esg-conteudo {
@@ -1306,109 +1502,6 @@ p {
 
   .esg-grafico-conteudo {
     flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 650px) {
-  .esg-cabecalho {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .esg-indicadores {
-    grid-template-columns: 1fr;
-  }
-
-  .esg-filtros {
-    width: 100%;
-  }
-
-  .esg-filtros button {
-    flex: 1;
-    padding: 11px 10px;
-  }
-
-  .esg-grafico-conteudo {
-    flex-direction: column;
-  }
-
-  .grafico-rosca {
-    width: 210px;
-    height: 210px;
-    min-width: 210px;
-  }
-  /* =========================================
-   BOTÃO PAINEL ESG
-========================================= */
-
-.botao-painel-esg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px 20px;
-  background: var(--azul-profundo);
-  color: var(--branco);
-  border: none;
-  border-radius: var(--raio-botao);
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.3s;
-}
-
-.botao-painel-esg:hover {
-  background: var(--verde-azulado);
-  transform: translateY(-2px);
-}
-
-/* =========================================
-   ÍCONES DOS INDICADORES ESG
-========================================= */
-
-.indicador-icone {
-  width: 45px;
-  height: 45px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--verde-menta);
-  color: var(--azul-profundo);
-  border-radius: 12px;
-  font-size: 20px;
-  margin-bottom: 12px;
-}
-
-/* ÍCONE DO TÍTULO DO GRÁFICO */
-
-.cartao-titulo i {
-  color: var(--verde-azulado);
-  margin-right: 8px;
-}
-
-/* ÍCONE DO RELATÓRIO */
-
-.relatorio-icone {
-  font-size: 32px;
-  color: var(--verde-azulado);
-  margin-bottom: 12px;
-}
-}
-
-
-
-
-/* =========================================
-   RESPONSIVIDADE
-   Todas as telas
-========================================= */
-
-@media (max-width: 1100px) {
-  .recompensas-grade {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .esg-indicadores {
-    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -1453,9 +1546,36 @@ p {
     align-items: stretch;
   }
 
-  .recompensas-grade,
+  .recompensas-lista,
   .esg-indicadores {
     grid-template-columns: 1fr;
+  }
+
+  .recompensas-saldo,
+  .historico-cabecalho,
+  .esg-cabecalho {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .esg-filtros {
+    width: 100%;
+  }
+
+  .esg-filtros button {
+    flex: 1;
+    padding: 11px 10px;
+  }
+
+  .esg-grafico-conteudo {
+    flex-direction: column;
+  }
+
+  .grafico-rosca {
+    width: 210px;
+    height: 210px;
+    min-width: 210px;
   }
 
   .login-lateral {
@@ -1463,6 +1583,6 @@ p {
   }
 
   .login-formulario {
-    padding: 25px;
+    padding: 10px;
   }
 }

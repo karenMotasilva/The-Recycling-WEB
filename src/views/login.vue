@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import CadastroModal from '../components/CadastroModal.vue'
+import EsqueciSenhaModal from '../components/EsqueciSenhaModal.vue'
 
 const router = useRouter()
 
@@ -11,25 +12,42 @@ const mostrarSenha = ref(false)
 const erro = ref('')
 const sucesso = ref('')
 const mostrarCadastro = ref(false)
+const mostrarEsqueciSenha = ref(false)
 
-function aoCadastrar(usuario) {
-  const usuarios = JSON.parse(
-    localStorage.getItem('usuariosCadastrados') || '[]'
-  )
+// Salva o cadastro (Usuário ou Condomínio) e preenche o e-mail no login
+function aoCadastrar(novoCadastro) {
+  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
+  usuarios.push(novoCadastro)
+  localStorage.setItem('usuariosCadastrados', JSON.stringify(usuarios))
 
-  usuarios.push(usuario)
-
-  localStorage.setItem(
-    'usuariosCadastrados',
-    JSON.stringify(usuarios)
-  )
+  // Se o cadastro for de um condomínio, registra na lista para sugestão aos usuários
+  if (novoCadastro.tipo === 'condominio' && novoCadastro.condominio) {
+    const condominios = JSON.parse(localStorage.getItem('condominiosCadastrados') || '[]')
+    if (!condominios.includes(novoCadastro.condominio)) {
+      condominios.push(novoCadastro.condominio)
+      localStorage.setItem('condominiosCadastrados', JSON.stringify(condominios))
+    }
+  }
 
   mostrarCadastro.value = false
-  email.value = usuario.email
+  erro.value = ''
+  email.value = novoCadastro.email
   senha.value = ''
-
-  sucesso.value = `Conta criada para ${usuario.nome}! Agora faça login.`
+  sucesso.value =
+    novoCadastro.tipo === 'condominio'
+      ? `Condomínio ${novoCadastro.condominio} cadastrado! Agora faça login.`
+      : `Conta criada para ${novoCadastro.nome}! Agora faça login.`
 }
+
+function aoRedefinirSenha(emailRedefinido) {
+  mostrarEsqueciSenha.value = false
+  erro.value = ''
+  email.value = emailRedefinido
+  senha.value = ''
+  sucesso.value = 'Senha atualizada com sucesso! Agora faça login.'
+}
+
+// Autentica com e-mail e senha exatos e redireciona para a tela inicial
 function fazerLogin() {
   erro.value = ''
   sucesso.value = ''
@@ -39,12 +57,10 @@ function fazerLogin() {
     return
   }
 
-  const usuarios = JSON.parse(
-    localStorage.getItem('usuariosCadastrados') || '[]'
-  )
+  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
 
   const usuario = usuarios.find(item =>
-    item.email === email.value.trim().toLowerCase() &&
+    item.email === email.value.trim() &&
     item.senha === senha.value
   )
 
@@ -52,13 +68,17 @@ function fazerLogin() {
     erro.value = 'E-mail ou senha inválidos.'
     return
   }
+
   localStorage.setItem(
     'usuarioLogado',
     JSON.stringify({
+      tipo: usuario.tipo || 'usuario',
       nome: usuario.nome,
+      condominio: usuario.condominio,
       email: usuario.email
     })
   )
+
   router.push('/inicio')
 }
 </script>
@@ -67,7 +87,6 @@ function fazerLogin() {
   <div class="tela-login">
     <div class="login-lateral">
       <div class="login-marca">
-        <!-- Ajuste o nome/extensão do arquivo conforme salvou em src/assets/ -->
         <img
           src="../assets/logo-marca.png"
           alt="Logo The Recycling"
@@ -79,7 +98,6 @@ function fazerLogin() {
           class="logo-nome"
         />
 
-        <!-- <h1>The Recycling Flow</h1> -->
         <p class="login-subtitulo">Gamificação da Reciclagem</p>
         <p class="login-slogan">Recicle. Ganhe. Transforme.</p>
       </div>
@@ -141,9 +159,14 @@ function fazerLogin() {
           </button>
         </form>
 
-        <button type="button" class="link-criar-conta" @click="mostrarCadastro = true">
-          Criar Conta
-        </button>
+        <div class="login-links">
+          <button type="button" class="link-criar-conta" @click="mostrarCadastro = true">
+            Criar Conta
+          </button>
+          <button type="button" class="link-esqueci-senha" @click="mostrarEsqueciSenha = true">
+            Esqueci minha senha
+          </button>
+        </div>
       </div>
 
       <footer class="login-rodape">The Recycling Flow • Plataforma web</footer>
@@ -154,158 +177,11 @@ function fazerLogin() {
       @fechar="mostrarCadastro = false"
       @cadastrado="aoCadastrar"
     />
+
+    <EsqueciSenhaModal
+      :aberto="mostrarEsqueciSenha"
+      @fechar="mostrarEsqueciSenha = false"
+      @redefinida="aoRedefinirSenha"
+    />
   </div>
 </template>
-
-<style scoped>
-.login-lateral {
-  position: relative;
-  overflow: hidden;
-  background-color: #dff1f0;
-  color: var(--texto-principal);
-  
-}
-
-.login-marca {
-  max-width: 400px;
-  text-align: center;
-  z-index:1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5;
- 
-}
-/* Criei o estilo logo */
-.logo-nome{
-  width: 250px;
-  height: auto;
-  object-fit: contain;
-  display: block;
-  margin:-85px auto;
-
-}
-.logo-marca{
-  width: 250px;
-  height: auto;
-  object-fit: contain;
-  display:block;
-  margin: 0 auto;
-
-}
-
-
-
-.login-lateral h1 {
-  color: var(--verde-azulado);
-  font-size: 34px;
-  margin-bottom: 8px;
-}
-
-.login-subtitulo {
-  color: var(--texto-principal);
-  font-size: 18px;
-  margin-bottom: 14px;
-}
-
-.login-slogan {
-  color: var(--texto-secundario);
-  font-size: 15px;
-}
-
-.folha-esquerda,
-.folha-direita {
-  position: absolute;
-  bottom: 0;
-  pointer-events: none;
-}
-
-.folha-esquerda {
-  left: 0;
-}
-
-.folha-direita {
-  right: 0;
-}
-
-.login-direita {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  padding: 30px 24px;
-}
-
-.login-formulario {
-  width: 100%;
-  max-width: 390px;
-  padding: 0;
-}
-
-.login-descricao {
-  font-size: 14px;
-  margin-bottom: 24px;
-}
-
-.campo-senha {
-  position: relative;
-}
-
-.campo-senha input {
-  padding-right: 44px;
-}
-
-.botao-olho {
-  position: absolute;
-  top: 50%;
-  right: 14px;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--texto-secundario);
-  font-size: 18px;
-}
-
-.botao-arredondado {
-  border-radius: 999px;
-  padding: 14px 22px;
-}
-
-.link-criar-conta {
-  background: none;
-  border: none;
-  color: var(--verde-azulado);
-  font-size: 14px;
-  font-weight: bold;
-  margin: 18px auto 0;
-  display: block;
-}
-
-.link-criar-conta:hover {
-  color: var(--azul-profundo);
-}
-
-.alerta {
-  padding: 10px 14px;
-  border-radius: var(--raio-botao);
-  font-size: 13px;
-  margin-bottom: 16px;
-}
-
-.alerta-sucesso {
-  background-color: var(--verde-menta);
-  color: var(--azul-profundo);
-}
-
-.alerta-erro {
-  background-color: #fde8e8;
-  color: #b42318;
-}
-
-.login-rodape {
-  font-size: 11px;
-  color: var(--texto-secundario);
-}
-</style>
