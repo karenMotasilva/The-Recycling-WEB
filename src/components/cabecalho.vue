@@ -21,7 +21,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const usuario = ref({
   nome: 'Usuário',
-  tipoUsuario: 'Moradora',
+  tipoUsuario: 'Morador',
   nomeCondominio: 'Condomínio Jardim das Flores'
 })
 

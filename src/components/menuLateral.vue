@@ -60,7 +60,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const usuario = ref({
   nome: 'Usuário',
-  tipoUsuario: 'Moradora'
+  tipoUsuario: 'Morador'
 })
 
 
@@ -72,7 +72,7 @@ function atualizarUsuario() {
   } else {
     usuario.value = {
       nome: 'Usuário',
-      tipoUsuario: 'Moradora'
+      tipoUsuario: 'Morador'
     }
   }
 }
