@@ -21,7 +21,7 @@ import { ref, onMounted, onUnmounted } from 'vue'
 
 const usuario = ref({
   nome: 'Usuário',
-  tipoUsuario: 'Morador',
+  tipoUsuario: 'Moradora',
   nomeCondominio: 'Condomínio Jardim das Flores'
 })
 
@@ -34,7 +34,7 @@ function atualizarUsuario() {
   } else {
     usuario.value = {
       nome: 'Usuário',
-      tipoUsuario: 'Moradora',
+      tipoUsuario: 'Morador',
       nomeCondominio: 'Condomínio Jardim das Flores'
     }
   }

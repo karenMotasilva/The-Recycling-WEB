@@ -516,58 +516,345 @@ p {
 
 
 /* =========================================
+   THE RECYCLING
    TELA DE RECOMPENSAS
-   Arquivo: Recompensas.vue
 ========================================= */
+.pagina {
+  width: 100%;
+  min-height: 100%;
+  padding: 35px 40px;
+  background: #EAF5F6;
+  box-sizing: border-box;
+}
 
-.recompensas-grade {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+/* CABEÇALHO */
+
+.recompensas-cabecalho {
+  margin-bottom: 32px;
+}
+
+.recompensas-cabecalho h1 {
+  color: #26383D;
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.recompensas-cabecalho p {
+  color: #7B898D;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* SALDO DE PONTOS */
+
+.recompensas-saldo {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 22px 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 38px;
+  box-shadow: 0 3px 12px rgba(18, 59, 70, 0.04);
+}
+
+.saldo-conteudo {
+  display: flex;
+  align-items: center;
   gap: 20px;
 }
 
-.cartao-recompensa {
-  background-color: var(--branco);
-  border-radius: var(--raio-cartao);
-  padding: 22px;
-  box-shadow: var(--sombra);
+.saldo-icone {
+  font-size: 30px;
+  color: #7B898D;
 }
 
-.recompensa-icone {
-  width: 55px;
-  height: 55px;
+.saldo-conteudo span {
+  color: #7B898D;
+  font-size: 15px;
+}
 
-  background-color: var(--verde-menta);
-  color: var(--verde-azulado);
+.saldo-conteudo h2 {
+  color: #087F8C;
+  font-size: 28px;
+  margin: 5px 0 0;
+  font-weight: 700;
+}
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+.recompensas-saldo > p {
+  color: #7B898D;
+  font-size: 16px;
+}
 
-  border-radius: 14px;
-  font-size: 25px;
+/* RECOMPENSAS DISPONÍVEIS */
+
+.recompensas-secao {
+  margin-bottom: 38px;
+}
+
+.recompensas-secao h2,
+.historico-cabecalho h2 {
+  color: #26383D;
+  font-size: 21px;
+  font-weight: 700;
   margin-bottom: 18px;
 }
 
-.cartao-recompensa h3 {
-  font-size: 17px;
-  margin-bottom: 10px;
+.recompensas-lista {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
 }
 
-.recompensa-pontos {
-  color: var(--verde-azulado);
-  font-weight: bold;
-  margin: 15px 0;
+/* CARDS */
+
+.recompensa-card {
+  background: #FFFFFF;
+  border-radius: 13px;
+  padding: 0 0 18px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(18, 59, 70, 0.05);
+  transition: transform 0.2s;
+  min-width: 0;
 }
 
-.recompensa-historico {
-  margin-top: 30px;
-  background-color: var(--branco);
-  border-radius: var(--raio-cartao);
-  padding: 25px;
-  box-shadow: var(--sombra);
+.recompensa-card:hover {
+  transform: translateY(-3px);
 }
 
+/* BANNERS */
+
+.recompensa-banner {
+  position: relative;
+  min-height: 130px;
+  padding: 16px;
+  height: 130px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  color: #FFFFFF;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+
+.recompensa-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 68%;
+  background: #087F8C;
+  clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%);
+}
+
+.recompensa-banner > div:first-child {
+  position: relative;
+  z-index: 1;
+  width: 75%;
+}
+
+.recompensa-banner h3 {
+  font-size: 18px;
+  margin: 0 0 5px;
+  color: #FFFFFF;
+}
+
+.recompensa-banner p {
+  font-size: 15px;
+  margin: 0 0 5px;
+  color: #FFFFFF;
+}
+
+.recompensa-banner span {
+  font-size: 13px;
+  color: #E0F5F2;
+}
+
+/* FOTOGRAFIAS */
+
+.banner-supermercado {
+  background-image: url('../src//assets/supermercado.webp');
+}
+
+.banner-farmacia {
+  background-image: url('../src//assets/farmacia.jpeg');
+}
+
+.banner-lanchonete {
+  background-image: url('../src/assets/lanche.png');
+}
+
+.banner-energia {
+  background-image: url('../src//assets//energia.jpg');
+}
+
+.recompensa-icone {
+  display: none;
+}
+
+/* BOTÃO DE RESGATE */
+
+.botao-resgatar {
+  width: calc(100% - 36px);
+  margin: 18px 18px 0;
+  padding: 13px;
+  border: none;
+  border-radius: 10px;
+  background: #DDF1EF;
+  color: #087F8C;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.botao-resgatar:hover:not(:disabled) {
+  background: #BFE9DE;
+}
+
+.botao-resgatar:disabled {
+  background: #E1E7E7;
+  color: #899496;
+  cursor: not-allowed;
+}
+
+/* HISTÓRICO */
+
+.historico-recompensas {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 22px;
+  box-shadow: 0 3px 12px rgba(18, 59, 70, 0.04);
+}
+
+.historico-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.historico-cabecalho h2 {
+  margin-bottom: 5px;
+}
+
+.historico-cabecalho p {
+  color: #7B898D;
+  font-size: 14px;
+  margin: 0;
+}
+
+.historico-cabecalho span {
+  color: #087F8C;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* TABELA */
+
+.historico-tabela {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.historico-tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 500px;
+}
+
+.historico-tabela th {
+  background: #DDF1EF;
+  color: #587078;
+  padding: 17px;
+  text-align: left;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.historico-tabela th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.historico-tabela th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.historico-tabela td {
+  padding: 22px 17px;
+  border-bottom: 1px solid #EDF1F1;
+  color: #39484B;
+  font-size: 14px;
+}
+
+.historico-tabela td:last-child {
+  color: #087F8C;
+  font-weight: 700;
+}
+
+/* MENSAGENS */
+
+.recompensas-mensagem {
+  padding: 14px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.recompensas-mensagem.sucesso {
+  background: #E5F5EC;
+  color: #218653;
+}
+
+.recompensas-mensagem.erro {
+  background: #FCEAE8;
+  color: #C83E36;
+}
+
+.recompensas-mensagem button {
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 1100px) {
+  .recompensas-lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pagina {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 700px) {
+  .recompensas-lista {
+    grid-template-columns: 1fr;
+  }
+
+  .recompensas-saldo {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .historico-cabecalho {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pagina {
+    padding: 20px 15px;
+  }
+}
 
 /* =========================================
    TELA DE RANKING
