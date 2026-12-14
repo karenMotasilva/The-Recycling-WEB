@@ -50,8 +50,11 @@ function fazerLogin() {
     return
   }
 
-  localStorage.setItem('usuarioLogado', JSON.stringify(contaEncontrada))
+ if(tipoConta === 'administrador'){
+  router.push('/administrador')
+ }else{
   router.push('/inicio')
+ }
 }
 
 function aoCadastrar(dados) {
