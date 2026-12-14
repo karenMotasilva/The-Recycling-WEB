@@ -6,141 +6,159 @@ import EsqueciSenhaModal from '../components/EsqueciSenhaModal.vue'
 
 const router = useRouter()
 
+// Controla o tipo de login selecionado: 'usuario' | 'administrador'
+const perfilLogin = ref('usuario')
+
 const email = ref('')
 const senha = ref('')
 const mostrarSenha = ref(false)
 const erro = ref('')
 const sucesso = ref('')
-const mostrarCadastro = ref(false)
-const mostrarEsqueciSenha = ref(false)
 
-// Salva o cadastro (Usuário ou Condomínio) e preenche o e-mail no login
-function aoCadastrar(novoCadastro) {
-  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
-  usuarios.push(novoCadastro)
-  localStorage.setItem('usuariosCadastrados', JSON.stringify(usuarios))
+const modalCadastroAberto = ref(false)
+const modalSenhaAberto = ref(false)
 
-  // Se o cadastro for de um condomínio, registra na lista para sugestão aos usuários
-  if (novoCadastro.tipo === 'condominio' && novoCadastro.condominio) {
-    const condominios = JSON.parse(localStorage.getItem('condominiosCadastrados') || '[]')
-    if (!condominios.includes(novoCadastro.condominio)) {
-      condominios.push(novoCadastro.condominio)
-      localStorage.setItem('condominiosCadastrados', JSON.stringify(condominios))
-    }
-  }
-
-  mostrarCadastro.value = false
+function selecionarPerfil(novoPerfil) {
+  perfilLogin.value = novoPerfil
   erro.value = ''
-  email.value = novoCadastro.email
-  senha.value = ''
-  sucesso.value =
-    novoCadastro.tipo === 'condominio'
-      ? `Condomínio ${novoCadastro.condominio} cadastrado! Agora faça login.`
-      : `Conta criada para ${novoCadastro.nome}! Agora faça login.`
+  sucesso.value = ''
 }
 
-function aoRedefinirSenha(emailRedefinido) {
-  mostrarEsqueciSenha.value = false
-  erro.value = ''
-  email.value = emailRedefinido
-  senha.value = ''
-  sucesso.value = 'Senha atualizada com sucesso! Agora faça login.'
-}
-
-// Autentica com e-mail e senha exatos e redireciona para a tela inicial
 function fazerLogin() {
   erro.value = ''
   sucesso.value = ''
 
-  if (!email.value || !senha.value) {
-    erro.value = 'Preencha e-mail e senha.'
-    return
-  }
-
   const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
-
-  const usuario = usuarios.find(item =>
-    item.email === email.value.trim() &&
-    item.senha === senha.value
+  const contaEncontrada = usuarios.find(
+    item => item.email === email.value.trim() && item.senha === senha.value
   )
 
-  if (!usuario) {
+  if (!contaEncontrada) {
     erro.value = 'E-mail ou senha inválidos.'
     return
   }
 
-  localStorage.setItem(
-    'usuarioLogado',
-    JSON.stringify({
-      tipo: usuario.tipo || 'usuario',
-      nome: usuario.nome,
-      condominio: usuario.condominio,
-      email: usuario.email
-    })
-  )
+  const tipoConta = contaEncontrada.tipo || 'usuario'
 
+  if (perfilLogin.value === 'administrador' && tipoConta !== 'administrador') {
+    erro.value = 'Esta conta é de morador. Selecione a aba "Morador" para entrar.'
+    return
+  }
+
+  if (perfilLogin.value === 'usuario' && tipoConta === 'administrador') {
+    erro.value = 'Esta conta é de administrador. Selecione a aba "Administrador" para entrar.'
+    return
+  }
+
+  localStorage.setItem('usuarioLogado', JSON.stringify(contaEncontrada))
   router.push('/inicio')
+}
+
+function aoCadastrar(dados) {
+  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
+  usuarios.push(dados)
+  localStorage.setItem('usuariosCadastrados', JSON.stringify(usuarios))
+
+  modalCadastroAberto.value = false
+  erro.value = ''
+
+  if (dados.tipo === 'administrador') {
+    perfilLogin.value = 'administrador'
+    sucesso.value = `Administrador vinculado ao ${dados.condominio} (Cód. ${dados.codigoCondominio})! Faça login abaixo.`
+  } else {
+    perfilLogin.value = 'usuario'
+    sucesso.value = 'Cadastro realizado com sucesso! Faça login para continuar.'
+  }
+
+  email.value = dados.email
+  senha.value = ''
+}
+
+function aoRedefinirSenha(emailAtualizado) {
+  modalSenhaAberto.value = false
+  erro.value = ''
+  sucesso.value = 'Senha redefinida com sucesso! Entre com sua nova senha.'
+  email.value = emailAtualizado
+  senha.value = ''
 }
 </script>
 
 <template>
   <div class="tela-login">
+    <!-- Painel esquerdo com identidade visual -->
     <div class="login-lateral">
       <div class="login-marca">
-        <img
-          src="../assets/logo-marca.png"
-          alt="Logo The Recycling"
-          class="logo-marca"
-        />
-        <img
-          src="../assets/logo-nome.png"
-          alt="Logo The Recycling"
-          class="logo-nome"
-        />
-
-        <p class="login-subtitulo">Gamificação da Reciclagem</p>
-        <p class="login-slogan">Recicle. Ganhe. Transforme.</p>
+        <img src="../assets/logo-marca.png" alt="Ícone The Recycling" class="logo-marca" />
+        <img src="../assets/logo-nome.png" alt="The Recycling" class="logo-nome" />
+        <p class="login-subtitulo">Gestão Inteligente de Reciclagem</p>
+        <p class="login-slogan">Transformando resíduos em pontos, benefícios e impacto ESG.</p>
       </div>
-
-      <svg class="folha-esquerda" width="140" height="190" viewBox="0 0 140 190" fill="none">
-        <path d="M10 190C18 125 45 75 95 35" stroke="#75B9AA" stroke-width="6" stroke-linecap="round" />
-        <path d="M46 88C25 84 14 102 18 122C38 118 48 104 46 88Z" fill="#75B9AA" />
-        <path d="M32 128C10 126 2 145 8 164C26 158 35 144 32 128Z" fill="#75B9AA" />
-        <path d="M22 166C4 166 -2 180 4 190H24C25 181 24 173 22 166Z" fill="#75B9AA" />
-        <path d="M26 168C44 164 60 172 64 188C46 190 32 182 26 168Z" fill="#75B9AA" />
-      </svg>
-
-      <svg class="folha-direita" width="140" height="200" viewBox="0 0 140 200" fill="none">
-        <path d="M130 200C122 130 92 72 36 30" stroke="#368B99" stroke-width="6" stroke-linecap="round" />
-        <path d="M88 86C110 82 124 100 120 122C98 118 86 102 88 86Z" fill="#368B99" />
-        <path d="M104 128C126 126 136 144 130 164C110 158 100 144 104 128Z" fill="#368B99" />
-        <path d="M102 132C78 122 52 126 42 144C64 154 88 148 102 132Z" fill="#368B99" />
-        <path d="M114 168C90 162 66 168 58 186C80 192 102 184 114 168Z" fill="#368B99" />
-        <path d="M120 172C134 170 140 182 136 200H116C116 189 118 180 120 172Z" fill="#368B99" />
-      </svg>
     </div>
 
+    <!-- Painel direito com formulário de login -->
     <div class="login-direita">
       <div class="login-formulario">
-        <h2>Bem-vinda de volta</h2>
-        <p class="login-descricao">Entre para acompanhar seu impacto.</p>
+        <!-- Seletor de perfil: Morador / Administrador -->
+        <div class="login-perfis" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="login-perfil-btn"
+            :class="{ ativo: perfilLogin === 'usuario' }"
+            :aria-selected="perfilLogin === 'usuario'"
+            @click="selecionarPerfil('usuario')"
+          >
+            <i class="bi bi-person-fill"></i>
+            Morador
+          </button>
 
-        <div v-if="sucesso" class="alerta alerta-sucesso">{{ sucesso }}</div>
+          <button
+            type="button"
+            role="tab"
+            class="login-perfil-btn"
+            :class="{ ativo: perfilLogin === 'administrador' }"
+            :aria-selected="perfilLogin === 'administrador'"
+            @click="selecionarPerfil('administrador')"
+          >
+            <i class="bi bi-shield-lock-fill"></i>
+            Administrador
+          </button>
+        </div>
+
+        <h2>
+          {{ perfilLogin === 'administrador' ? 'Acesso Administrativo' : 'Bem-vindo de volta' }}
+        </h2>
+        <p class="login-descricao">
+          {{
+            perfilLogin === 'administrador'
+              ? 'Entre com seu e-mail administrativo para gerenciar os dados do condomínio.'
+              : 'Entre com seu e-mail e senha para acompanhar sua reciclagem.'
+          }}
+        </p>
+
         <div v-if="erro" class="alerta alerta-erro">{{ erro }}</div>
+        <div v-if="sucesso" class="alerta alerta-sucesso">{{ sucesso }}</div>
 
         <form @submit.prevent="fazerLogin">
           <div class="campo-formulario">
-            <label for="login-email">E-mail</label>
-            <input id="login-email" v-model="email" type="email" required />
+            <label for="login-email">E-mail <span class="campo-obrigatorio">*</span></label>
+            <input
+              id="login-email"
+              v-model="email"
+              type="email"
+              placeholder="voce@exemplo.com"
+              required
+            />
           </div>
 
           <div class="campo-formulario">
-            <label for="login-senha">Senha</label>
+            <label for="login-senha">Senha <span class="campo-obrigatorio">*</span></label>
             <div class="campo-senha">
               <input
                 id="login-senha"
                 v-model="senha"
                 :type="mostrarSenha ? 'text' : 'password'"
+                placeholder="Digite sua senha"
                 required
               />
               <button
@@ -154,34 +172,35 @@ function fazerLogin() {
             </div>
           </div>
 
-          <button type="submit" class="botao-principal botao-arredondado">
-            Entrar
+          <button type="submit" class="botao-principal">
+            {{ perfilLogin === 'administrador' ? 'Entrar como Administrador' : 'Entrar' }}
           </button>
         </form>
 
         <div class="login-links">
-          <button type="button" class="link-criar-conta" @click="mostrarCadastro = true">
-            Criar Conta
+          <button type="button" class="link-criar-conta" @click="modalCadastroAberto = true">
+            Não tem conta? Cadastre-se
           </button>
-          <button type="button" class="link-esqueci-senha" @click="mostrarEsqueciSenha = true">
+          <button type="button" class="link-esqueci-senha" @click="modalSenhaAberto = true">
             Esqueci minha senha
           </button>
         </div>
       </div>
 
-      <footer class="login-rodape">The Recycling Flow • Plataforma web</footer>
+      <p class="login-rodape">© 2026 The Recycling — Todos os direitos reservados.</p>
     </div>
 
+    <!-- Modais -->
     <CadastroModal
-      :aberto="mostrarCadastro"
-      @fechar="mostrarCadastro = false"
+      :aberto="modalCadastroAberto"
+      @fechar="modalCadastroAberto = false"
       @cadastrado="aoCadastrar"
     />
 
     <EsqueciSenhaModal
-      :aberto="mostrarEsqueciSenha"
-      @fechar="mostrarEsqueciSenha = false"
-      @redefinida="aoRedefinirSenha"
+      :aberto="modalSenhaAberto"
+      @fechar="modalSenhaAberto = false"
+      @senha-redefinida="aoRedefinirSenha"
     />
   </div>
 </template>
