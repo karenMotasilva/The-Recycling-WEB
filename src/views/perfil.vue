@@ -13,7 +13,7 @@ const CONDOMINIOS_PADRAO = [
   'Condomínio Solar das Palmeiras'
 ]
 
-const condominios = ref([...CONDOMINIOS_PADRAO])
+const condominios = ref([...CONDOMINIOS_PADRAO.map(nome => ({nome}))])
 
 const usuario = reactive({
   nome: 'Usuário',
@@ -84,8 +84,15 @@ function carregarDados() {
   usuario.nomeCondominio = parsed.nomeCondominio || usuario.nomeCondominio
   usuario.foto = parsed.foto || ''
 
-  if (usuario.nomeCondominio && !condominios.value.includes(usuario.nomeCondominio)) {
-    condominios.value.push(usuario.nomeCondominio)
+  if (
+    usuario.nomeCondominio &&
+    !condominios.value.some(
+      cond => cond.nome === usuario.nomeCondominio
+    )
+  ) {
+    condominios.value.push({
+      nome: usuario.nomeCondominio
+    })
   }
 }// verifica duas coisas  se o usuário tem um condomínio salvo e se esse nome ainda não está na lista
 
@@ -138,10 +145,16 @@ function salvarDados() {
     if (!novo) return
 
     condominioFinal = novo
-    if (!condominios.value.includes(novo)) {
-      condominios.value.push(novo)
-      localStorage.setItem(CHAVE_CONDOMINIOS, JSON.stringify(condominios.value))
-    }
+   if (!condominios.value.some(cond => cond.nome === novo)) {
+  condominios.value.push({
+    nome: novo
+  })
+
+  localStorage.setItem(
+    CHAVE_CONDOMINIOS,
+    JSON.stringify(condominios.value)
+  )
+}
   }
 
   usuario.nome = form.nome.trim()
@@ -262,12 +275,15 @@ onMounted(carregarDados)
 
             <div class="campo-formulario">
               <label for="perfil-condominio">Condomínio</label>
-              <select id="perfil-condominio" v-model="form.condominioSelecionado" required>
-                <option v-for="cond in condominios" :key="cond" :value="cond">
-                  {{ cond }}
-                </option>
-                <option value="__novo__">+ Cadastrar outro condomínio</option>
-              </select>
+             <select id="perfil-condominio" v-model="form.condominioSelecionado" required>
+               <option v-for="cond in condominios" :key="cond.cnpj || cond.nome" :value="cond.nome">
+    {{ cond.nome }}
+  </option>
+
+  <option value="__novo__">
+    + Cadastrar outro condomínio
+  </option>
+</select>
             </div>
 
             <div v-if="form.condominioSelecionado === '__novo__'" class="campo-formulario">

@@ -49,6 +49,8 @@ function fazerLogin() {
     erro.value = 'Esta conta é de administrador. Selecione a aba "Administrador" para entrar.'
     return
   }
+  const { senhaConta, ...dadosUsuario } = contaEncontrada
+  localStorage.setItem('usuarioLogado', JSON.stringify(dadosUsuario))
 
  if(tipoConta === 'administrador'){
   router.push('/administrador')
