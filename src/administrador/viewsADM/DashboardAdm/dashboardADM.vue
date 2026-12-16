@@ -60,6 +60,7 @@
 </template>
 
 <script>
+import './styleDashboard.css'
 export default {
   name: 'DashboardADM',
 

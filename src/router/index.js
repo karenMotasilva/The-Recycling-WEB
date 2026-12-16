@@ -9,8 +9,11 @@ import ranking from '../views/ranking.vue'
 import relatorioESG from '../views/relatorioESG.vue'
 
 // Importação administrador
-import DashboardADM from '../administrador/viewsADM/dashboardADM.vue'
-import MoradoresADM from '../administrador/viewsADM/moradores.vue'
+import DashboardADM from '../administrador/viewsADM/DashboardAdm/dashboardADM.vue'
+import MoradoresADM from '../administrador/viewsADM/MoradoresAdm/moradores.vue'
+import RelatorioADM from '../administrador/viewsADM/RelatorioAdm/relatorios.vue'
+import RecompensasADM from '../administrador/viewsADM/RecompensasAdm/recompensasADM.vue'
+import ConfiguracoesAdm from '../administrador/viewsADM/ConfiguracoesAdm/configurações.vue'
 
 const rotas =[{
     path: '/',
@@ -49,7 +52,23 @@ const rotas =[{
 {
     path: '/administrador/moradores',
     component: MoradoresADM
+},
+{
+     path: '/administrador/relatorios',
+    component: RelatorioADM
+
+},
+{
+     path: '/administrador/recompensas',
+    component: RecompensasADM
+
+},
+{
+     path: '/administrador/configuracao',
+    component: ConfiguracoesAdm
+
 }
+   
 ]
 
 const roteador = createRouter({

@@ -1,0 +1,289 @@
+/* =================================
+   GESTÃO DE MORADORES - ADM
+================================= */
+
+.adm-moradores {
+  padding: 30px;
+  min-height: 100vh;
+  background: var(--fundo-claro);
+}
+
+/* CABEÇALHO */
+
+.adm-cabecalho-moradores {
+  margin-bottom: 30px;
+}
+
+.adm-cabecalho-moradores h1 {
+  color: var(--azul-profundo);
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.adm-cabecalho-moradores p {
+  color: var(--texto-secundario);
+  font-size: 15px;
+}
+
+/* INDICADORES */
+
+.adm-indicadores-moradores {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-bottom: 30px;
+}
+
+.adm-card-morador {
+  background: var(--branco);
+  padding: 25px;
+  border-radius: var(--raio-cartao);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sombra);
+  transition: 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+
+.adm-card-morador:hover {
+  transform: translateY(-4px);
+}
+
+.adm-card-morador::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 5px;
+  height: 100%;
+  background: var(--verde-azulado);
+}
+
+.adm-card-morador span {
+  display: block;
+  color: var(--texto-secundario);
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.adm-card-morador strong {
+  color: var(--azul-profundo);
+  font-size: 32px;
+  font-weight: 700;
+}
+
+/* LISTA DE MORADORES */
+
+.adm-lista-moradores {
+  background: var(--branco);
+  padding: 28px;
+  border-radius: var(--raio-cartao);
+  border: 1px solid var(--borda);
+  box-shadow: var(--sombra);
+}
+
+.adm-lista-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.adm-lista-topo h2 {
+  color: var(--azul-profundo);
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.adm-lista-topo p {
+  color: var(--texto-secundario);
+  font-size: 14px;
+}
+
+/* PESQUISA */
+
+.adm-pesquisa {
+  width: 280px;
+  padding: 13px 16px;
+  background: var(--fundo-claro);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio-botao);
+  color: var(--texto-principal);
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+}
+
+.adm-pesquisa:focus {
+  border-color: var(--verde-azulado);
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.10);
+}
+
+/* TABELA */
+
+.adm-tabela-container {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.adm-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.adm-tabela thead {
+  background: var(--fundo-claro);
+}
+
+.adm-tabela th {
+  color: var(--azul-profundo);
+  padding: 17px 15px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.adm-tabela td {
+  padding: 17px 15px;
+  border-bottom: 1px solid var(--borda);
+  color: var(--texto-principal);
+  font-size: 13px;
+}
+
+.adm-tabela tbody tr {
+  transition: 0.2s;
+}
+
+.adm-tabela tbody tr:hover {
+  background: #F5FAFA;
+}
+
+.adm-tabela tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* STATUS */
+
+.adm-status-ativo,
+.adm-status-inativo {
+  display: inline-block;
+  padding: 7px 13px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.adm-status-ativo {
+  background: var(--fundo-disponivel, #E5F5EC);
+  color: var(--verde-disponivel, #218653);
+}
+
+.adm-status-inativo {
+  background: var(--fundo-indisponivel, #FCEAE8);
+  color: var(--vermelho-indisponivel, #C83E36);
+}
+
+/* BOTÃO VISUALIZAR */
+
+.adm-botao-visualizar {
+  background: var(--verde-azulado);
+  color: var(--branco);
+  border: none;
+  padding: 10px 15px;
+  border-radius: var(--raio-botao);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.adm-botao-visualizar:hover {
+  background: var(--azul-profundo);
+  transform: translateY(-2px);
+}
+
+/* MENSAGEM VAZIA */
+
+.adm-vazio {
+  text-align: center;
+  padding: 35px !important;
+  color: var(--texto-secundario) !important;
+}
+
+/* MODAL */
+
+.adm-modal-fundo {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 59, 70, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.adm-modal {
+  background: var(--branco);
+  padding: 32px;
+  border-radius: var(--raio-cartao);
+  width: 100%;
+  max-width: 430px;
+  box-shadow: var(--sombra);
+}
+
+.adm-modal h2 {
+  color: var(--azul-profundo);
+  font-size: 22px;
+  margin-bottom: 25px;
+}
+
+.adm-modal p {
+  color: var(--texto-principal);
+  margin-bottom: 15px;
+  font-size: 14px;
+}
+
+.adm-botao-fechar {
+  margin-top: 15px;
+  background: var(--azul-profundo);
+  color: var(--branco);
+  border: none;
+  padding: 11px 20px;
+  border-radius: var(--raio-botao);
+  cursor: pointer;
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 900px) {
+  .adm-indicadores-moradores {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .adm-lista-topo {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .adm-pesquisa {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .adm-moradores {
+    padding: 18px;
+  }
+
+  .adm-indicadores-moradores {
+    grid-template-columns: 1fr;
+  }
+
+  .adm-lista-moradores {
+    padding: 18px;
+  }
+}

@@ -120,23 +120,19 @@
 </template>
 
 <script>
+const FATOR_CO2_ESTIMADO = 0.5
+
 export default {
   name: 'RelatorioESG',
 
   data() {
     return {
       condominio: null,
+      usuario: {},
+      registros: [],
 
       periodos: ['Semana', 'Mês', 'Ano'],
       periodoSelecionado: 'Semana',
-
-      dados: {
-        totalResiduos: null,
-        pontosDistribuidos: null,
-        economiaCarbono: null
-      },
-
-      residuosTipo: [],
 
       coresGrafico: [
         '#087F8C',
@@ -147,8 +143,108 @@ export default {
     }
   },
 
-
   computed: {
+    registrosFiltrados() {
+    
+  const agora = new Date()
+  const emailAtual = String(this.usuario.email || '')
+    .trim()
+    .toLowerCase()
+
+  if (!emailAtual) return []
+
+  return this.registros.filter(item => {
+    const emailRegistro = String(item.usuarioEmail || '')
+      .trim()
+      .toLowerCase()
+
+    if (emailRegistro !== emailAtual) return false
+
+    const data = this.dataRegistro(item)
+
+    if (Number.isNaN(data.getTime())) return false
+
+    if (this.periodoSelecionado === 'Semana') {
+      const inicioSemana = new Date(agora)
+      inicioSemana.setHours(0, 0, 0, 0)
+
+      const dia = inicioSemana.getDay()
+      const diferenca = dia === 0 ? 6 : dia - 1
+
+      inicioSemana.setDate(
+        inicioSemana.getDate() - diferenca
+      )
+
+      return data >= inicioSemana && data <= agora
+    }
+
+    if (this.periodoSelecionado === 'Mês') {
+      return (
+        data.getMonth() === agora.getMonth() &&
+        data.getFullYear() === agora.getFullYear()
+      )
+    }
+
+    if (this.periodoSelecionado === 'Ano') {
+      return data.getFullYear() === agora.getFullYear()
+    }
+
+    return false
+  })
+
+
+      
+    },
+
+    dados() {
+      const totalResiduos = this.registrosFiltrados.reduce(
+        (total, item) => total + Number(item.peso || 0),
+        0
+      )
+
+      const pontosDistribuidos = this.registrosFiltrados.reduce(
+        (total, item) => total + Number(item.pontos || 0),
+        0
+      )
+
+      return {
+        totalResiduos: totalResiduos > 0
+          ? this.formatar(totalResiduos)
+          : null,
+
+        pontosDistribuidos: this.registrosFiltrados.length
+          ? this.formatar(pontosDistribuidos)
+          : null,
+
+        economiaCarbono: totalResiduos > 0
+          ? this.formatar(
+              totalResiduos * FATOR_CO2_ESTIMADO
+            )
+          : null
+      }
+    },
+
+    residuosTipo() {
+      const agrupamento = {}
+
+      this.registrosFiltrados.forEach(item => {
+        const tipo = item.tipoResiduo
+
+        if (!tipo) return
+
+        agrupamento[tipo] =
+          (agrupamento[tipo] || 0) +
+          Number(item.peso || 0)
+      })
+
+      return Object.entries(agrupamento)
+        .map(([tipo, quantidade]) => ({
+          tipo,
+          quantidade
+        }))
+        .sort((a, b) => b.quantidade - a.quantidade)
+    },
+
     totalResiduosGrafico() {
       return this.residuosTipo.reduce(
         (total, residuo) =>
@@ -156,44 +252,117 @@ export default {
         0
       )
     },
+
     temDados() {
-      return (
-        this.dados.totalResiduos !== null ||
-        this.dados.pontosDistribuidos !== null ||
-        this.dados.economiaCarbono !== null ||
-        this.residuosTipo.length > 0
-      )
+      return this.registrosFiltrados.length > 0
     },
+
     graficoEstilo() {
       if (this.totalResiduosGrafico <= 0) {
         return {}
       }
+
       let inicio = 0
-      const fatias = this.residuosTipo.map((residuo, index) => {
-        const percentual =
-          Number(residuo.quantidade) /
-          this.totalResiduosGrafico * 100
 
-        const fim = inicio + percentual
+      const fatias = this.residuosTipo.map(
+        (residuo, index) => {
+          const percentual =
+            Number(residuo.quantidade) /
+            this.totalResiduosGrafico * 100
 
-        const cor =
-          this.coresGrafico[index % this.coresGrafico.length]
+          const fim = inicio + percentual
 
-        const fatia = `${cor} ${inicio}% ${fim}%`
+          const cor =
+            this.coresGrafico[
+              index % this.coresGrafico.length
+            ]
 
-        inicio = fim
+          const fatia = `${cor} ${inicio}% ${fim}%`
 
-        return fatia
-      })
+          inicio = fim
+
+          return fatia
+        }
+      )
+
       return {
         background: `conic-gradient(${fatias.join(', ')})`
       }
     }
   },
+
   methods: {
+    ler(chave, padrao) {
+      try {
+        return JSON.parse(
+          localStorage.getItem(chave)
+        ) ?? padrao
+      } catch {
+        return padrao
+      }
+    },
+
+    carregarDados() {
+      this.usuario = this.ler('usuarioLogado', {})
+
+      this.condominio =
+        this.usuario.nomeCondominio ||
+        this.usuario.condominio ||
+        null
+
+      const armazenamento = this.ler(
+        'recompensas',
+        {}
+      )
+
+      const historico = Array.isArray(armazenamento.historico)
+        ? armazenamento.historico
+        : []
+
+      // Considera somente descartes com material e peso válidos.
+      // Os registros demonstrativos antigos não possuem tipoResiduo.
+      this.registros = historico.filter(item => {
+        return (
+          item.tipoResiduo &&
+          Number(item.peso) > 0 &&
+          Number.isFinite(Number(item.peso))
+        )
+      })
+    },
+
+    dataRegistro(item) {
+      if (item.criadoEm) {
+        const data = new Date(item.criadoEm)
+
+        if (!Number.isNaN(data.getTime())) {
+          return data
+        }
+      }
+
+      const partes = String(item.data || '').split('/')
+
+      if (partes.length !== 3) {
+        return new Date(NaN)
+      }
+
+      return new Date(
+        Number(partes[2]),
+        Number(partes[1]) - 1,
+        Number(partes[0])
+      )
+    },
+
+    formatar(valor) {
+      return Number(valor).toLocaleString('pt-BR', {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2
+      })
+    },
+
     alterarPeriodo(periodo) {
       this.periodoSelecionado = periodo
     },
+
     irParaPainel() {
       this.$refs.indicadores?.scrollIntoView({
         behavior: 'smooth',
@@ -215,6 +384,40 @@ export default {
 
       alert('A geração do PDF será integrada posteriormente.')
     }
+  },
+
+  mounted() {
+    this.carregarDados()
+
+    window.addEventListener(
+      'storage',
+      this.carregarDados
+    )
+
+    window.addEventListener(
+      'recompensas-atualizadas',
+      this.carregarDados
+    )
+
+    window.addEventListener(
+      'usuario-atualizado',
+      this.carregarDados
+    )
+
+    window.addEventListener(
+      'focus',
+      this.carregarDados
+    )
+  },
+
+  beforeUnmount() {
+    window.removeEventListener('storage',this.carregarDados)
+
+    window.removeEventListener('recompensas-atualizadas',this.carregarDados)
+
+    window.removeEventListener('usuario-atualizado',this.carregarDados)
+
+    window.removeEventListener('focus',this.carregarDados)
   }
 }
 </script>

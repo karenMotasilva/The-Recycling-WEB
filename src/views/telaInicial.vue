@@ -272,7 +272,7 @@
 
 <script>
 const dadosIniciais = {
-  saldoPontos: 1250,
+  saldoPontos: 0,
 
   recompensas: [
     {
@@ -383,12 +383,13 @@ export default {
     },
 
     saldo() {
-      return (
-        this.dados?.saldoPontos ??
-        this.usuario.pontos ??
-        null
-      )
+  return this.meusDescartes.reduce(
+    (total, item) => {
+      return total + (Number(item.pontos) || 0)
     },
+    0
+  )
+},
 
     meusDescartes() {
       const email = this.normalizar(
@@ -758,10 +759,6 @@ export default {
           'recompensas',
           JSON.stringify({
             ...atuais,
-
-            saldoPontos:
-              (Number(atuais.saldoPontos) || 0) +
-              pontos,
 
             historico: [
               ...registros,

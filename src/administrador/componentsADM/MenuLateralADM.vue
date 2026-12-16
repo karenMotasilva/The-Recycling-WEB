@@ -30,11 +30,6 @@
         <span>Moradores</span>
       </router-link>
 
-      <router-link to="/administrador/reciclagem">
-        <span class="adm-icone">♻</span>
-        <span>Reciclagem</span>
-      </router-link>
-
       <router-link to="/administrador/recompensas">
         <span class="adm-icone">♧</span>
         <span>Recompensas</span>

@@ -111,8 +111,6 @@
 
 <script>
 const dadosIniciais = {
-  saldoPontos: 1250,
-
   recompensas: [
     {
       id: 1,
@@ -146,23 +144,6 @@ const dadosIniciais = {
       tipo: 'energia',
       ativo: true
     }
-  ],
-
-  historico: [
-    {
-      id: 1,
-      data: '08/10/2025',
-      local: 'Condomínio Coabh',
-      peso: 4,
-      pontos: 25
-    },
-    {
-      id: 2,
-      data: '04/07/2026',
-      local: 'Condomínio Nota 10',
-      peso: 10,
-      pontos: 100
-    }
   ]
 }
 
@@ -171,43 +152,89 @@ export default {
 
   data() {
     return {
-      saldoPontos: 0,
+      usuario: {},
       recompensas: [],
       historico: [],
+      resgates: [],
       mensagem: '',
       tipoMensagem: 'sucesso'
     }
   },
 
   computed: {
+    emailAtual() {
+      return this.normalizar(this.usuario.email)
+    },
+
+    saldoPontos() {
+      if (!this.emailAtual) return 0
+
+      const pontosGanhos = this.historico.reduce(
+        (total, item) => total + (Number(item.pontos) || 0),
+        0
+      )
+
+      const pontosUtilizados = this.resgates.reduce(
+        (total, item) => total + (Number(item.pontosGastos) || 0),
+        0
+      )
+
+      return Math.max(0, pontosGanhos - pontosUtilizados)
+    },
+
     saldoFormato() {
       return this.saldoPontos.toLocaleString('pt-BR')
     }
   },
 
   methods: {
-    carregarDados() {
-      const dadosSalvos = localStorage.getItem('recompensas')
-
-      const dados = dadosSalvos
-        ? JSON.parse(dadosSalvos)
-        : dadosIniciais
-
-      this.saldoPontos = dados.saldoPontos
-      this.recompensas = dados.recompensas
-      this.historico = dados.historico
-
-      this.salvarDados()
+    normalizar(valor) {
+      return String(valor || '').trim().toLowerCase()
     },
 
-    salvarDados() {
-      const dados = {
-        saldoPontos: this.saldoPontos,
-        recompensas: this.recompensas,
-        historico: this.historico
+    ler(chave, padrao) {
+      try {
+        return JSON.parse(localStorage.getItem(chave)) ?? padrao
+      } catch {
+        return padrao
+      }
+    },
+
+    carregarDados() {
+      this.usuario = this.ler('usuarioLogado', {})
+
+      let dados = this.ler('recompensas', null)
+
+      if (!dados) {
+        dados = {
+          recompensas: dadosIniciais.recompensas,
+          historico: [],
+          resgates: []
+        }
+
+        localStorage.setItem(
+          'recompensas',
+          JSON.stringify(dados)
+        )
       }
 
-      localStorage.setItem('recompensas', JSON.stringify(dados))
+      this.recompensas = Array.isArray(dados.recompensas)
+        ? dados.recompensas
+        : dadosIniciais.recompensas
+
+      const email = this.emailAtual
+
+      this.historico = Array.isArray(dados.historico)
+        ? dados.historico.filter(item =>
+            this.normalizar(item.usuarioEmail) === email
+          )
+        : []
+
+      this.resgates = Array.isArray(dados.resgates)
+        ? dados.resgates.filter(item =>
+            this.normalizar(item.usuarioEmail) === email
+          )
+        : []
     },
 
     iconeRecompensa(tipo) {
@@ -222,6 +249,16 @@ export default {
     },
 
     resgatarRecompensa(recompensa) {
+      if (!this.emailAtual) {
+        this.mensagem = 'Entre na sua conta para resgatar uma recompensa.'
+        this.tipoMensagem = 'erro'
+        return
+      }
+
+      if (!recompensa.ativo) {
+        return
+      }
+
       if (this.saldoPontos < recompensa.pontosNecessarios) {
         this.mensagem = 'Você não possui pontos suficientes!'
         this.tipoMensagem = 'erro'
@@ -234,17 +271,61 @@ export default {
 
       if (!confirmar) return
 
-      this.saldoPontos -= recompensa.pontosNecessarios
+      try {
+        const dados = this.ler('recompensas', {})
 
-      this.salvarDados()
+        const resgatesAtuais = Array.isArray(dados.resgates)
+          ? dados.resgates
+          : []
 
-      this.mensagem = 'Recompensa resgatada com sucesso!'
-      this.tipoMensagem = 'sucesso'
+        const novoResgate = {
+          id: crypto.randomUUID(),
+          recompensaId: recompensa.id,
+          titulo: recompensa.titulo,
+          pontosGastos: Number(recompensa.pontosNecessarios),
+          data: new Date().toLocaleDateString('pt-BR'),
+          criadoEm: new Date().toISOString(),
+          usuarioEmail: this.emailAtual,
+          usuarioNome: this.usuario.nome || 'Morador'
+        }
+
+        localStorage.setItem(
+          'recompensas',
+          JSON.stringify({
+            ...dados,
+            resgates: [...resgatesAtuais, novoResgate]
+          })
+        )
+
+        this.carregarDados()
+
+        window.dispatchEvent(
+          new Event('recompensas-atualizadas')
+        )
+
+        this.mensagem = 'Recompensa resgatada com sucesso!'
+        this.tipoMensagem = 'sucesso'
+      } catch {
+        this.mensagem = 'Não foi possível realizar o resgate.'
+        this.tipoMensagem = 'erro'
+      }
     }
   },
 
   mounted() {
     this.carregarDados()
+
+    window.addEventListener('storage', this.carregarDados)
+    window.addEventListener('focus', this.carregarDados)
+    window.addEventListener('usuario-atualizado', this.carregarDados)
+    window.addEventListener('recompensas-atualizadas', this.carregarDados)
+  },
+
+  beforeUnmount() {
+    window.removeEventListener('storage', this.carregarDados)
+    window.removeEventListener('focus', this.carregarDados)
+    window.removeEventListener('usuario-atualizado', this.carregarDados)
+    window.removeEventListener('recompensas-atualizadas', this.carregarDados)
   }
 }
 </script>

@@ -120,6 +120,7 @@
 </template>
 
 <script>
+ import './styleMoradores.css'
 export default {
   name: 'MoradoresADM',
 
