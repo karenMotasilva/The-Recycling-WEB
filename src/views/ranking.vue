@@ -24,8 +24,8 @@
       <i class="bi bi-info-circle"></i>
 
       <span>
-        Modo demonstração — pontuações e participantes
-        ilustrativos.
+        Moradores ilustrativos para demonstração.
+        Seus pontos são calculados pelos descartes registrados.
       </span>
     </div>
 
@@ -61,7 +61,7 @@
           <span>Condomínio</span>
 
           <strong>
-            {{ usuario?.nomeCondominio || 'Não informado' }}
+            {{ condominio || 'Não informado' }}
           </strong>
         </div>
       </div>
@@ -332,7 +332,7 @@
             <h3>{{ minhaPosicao.nome }}</h3>
 
             <p>
-              {{ usuario?.nomeCondominio || 'Morador' }}
+              {{ condominio || 'Morador' }}
             </p>
 
             <span class="ranking-badge-voce">
@@ -455,16 +455,18 @@
 export default {
   name: 'Ranking',
 
+  // ESTADOS DO COMPONENTE
+
   data() {
     return {
       usuario: null,
 
+      historico: [],
+
       MODO_DEMO: import.meta.env.DEV,
 
-      // Dados reservados para a futura API.
-      moradores: [],
+      // Moradores ilustrativos para demonstração.
 
-      // Dados temporários para demonstração.
       moradoresDemo: [
         {
           id: 'demo-1',
@@ -524,32 +526,128 @@ export default {
     }
   },
 
+  // PROPRIEDADES COMPUTADAS
+
   computed: {
 
-    // Lista de moradores ordenada por pontuação.
-    ranking() {
-      const lista = this.MODO_DEMO
-        ? [...this.moradoresDemo]
-        : [...this.moradores]
+    // Condomínio do usuário logado.
 
-      // Inclui o usuário logado na demonstração.
-      // A pontuação é exclusivamente ilustrativa.
-      if (this.MODO_DEMO && this.usuario) {
-        lista.push({
-          id: 'usuario-demo',
-          nome: this.usuario.nome || 'Usuário',
-          email: this.usuario.email,
-          apartamento: this.usuario.apartamento || '',
-          foto: this.usuario.foto || '',
-          pontos: 1250,
-          souEu: true
+    condominio() {
+      return (
+        this.usuario?.nomeCondominio ||
+        this.usuario?.condominio ||
+        ''
+      )
+    },
+
+    // Classificação dinâmica dos moradores.
+
+    ranking() {
+      if (!this.usuario?.email || !this.condominio) {
+        return []
+      }
+
+      const moradores = new Map()
+
+      const emailAtual = this.normalizar(
+        this.usuario.email
+      )
+
+      const condominioAtual = this.normalizar(
+        this.condominio
+      )
+
+      // Adiciona os moradores fictícios apenas
+      // no ambiente de desenvolvimento.
+
+      if (this.MODO_DEMO) {
+        this.moradoresDemo.forEach(morador => {
+          moradores.set(morador.id, {
+            ...morador,
+            souEu: false
+          })
         })
       }
 
-      return lista
+      // Adiciona o usuário logado.
+      // Sua pontuação será calculada pelo histórico.
+
+      moradores.set(emailAtual, {
+        id: emailAtual,
+
+        email: emailAtual,
+
+        nome: this.usuario.nome || 'Usuário',
+
+        apartamento: this.usuario.apartamento || '',
+
+        foto: this.usuario.foto || '',
+
+        pontos: 0,
+
+        souEu: true
+      })
+
+      // Percorre os descartes registrados
+      // pela tela inicial.
+
+      this.historico.forEach(registro => {
+        const email = this.normalizar(
+          registro.usuarioEmail
+        )
+
+        const local = this.normalizar(
+          registro.local
+        )
+
+        // Ignora registros sem usuário identificado
+        // ou pertencentes a outro condomínio.
+
+        if (!email || local !== condominioAtual) {
+          return
+        }
+
+        const pontos = Number(registro.pontos)
+
+        // Validação da pontuação.
+
+        if (!Number.isFinite(pontos) || pontos < 0) {
+          return
+        }
+
+        // Adiciona outros moradores que possuem
+        // descartes registrados no mesmo condomínio.
+
+        if (!moradores.has(email)) {
+          moradores.set(email, {
+            id: email,
+
+            email,
+
+            nome: registro.usuarioNome || 'Morador',
+
+            apartamento: registro.apartamento || '',
+
+            foto: registro.foto || '',
+
+            pontos: 0,
+
+            souEu: email === emailAtual
+          })
+        }
+
+        // Acumula os pontos de cada descarte.
+
+        moradores.get(email).pontos += pontos
+      })
+
+      // Ordena do maior para o menor número de pontos.
+
+      return Array.from(moradores.values())
         .sort((a, b) =>
           b.pontos - a.pontos ||
-          a.nome.localeCompare(b.nome, 'pt-BR')
+          a.nome.localeCompare(b.nome, 'pt-BR') ||
+          a.id.localeCompare(b.id)
         )
         .map((morador, index) => ({
           ...morador,
@@ -558,6 +656,7 @@ export default {
     },
 
     // Pódio: segundo, primeiro e terceiro lugar.
+
     podio() {
       return [
         {
@@ -578,24 +677,28 @@ export default {
       ]
     },
 
-    // Classificação abaixo do pódio.
+    // Participantes abaixo do pódio.
+
     classificacao() {
       return this.ranking.slice(3)
     },
 
     // Total de participantes.
+
     totalMoradores() {
       return this.ranking.length
     },
 
-    // Posição do usuário logado.
+    // Posição atual do usuário logado.
+
     minhaPosicao() {
       return this.ranking.find(
         morador => morador.souEu
       )
     },
 
-    // Percentual da classificação.
+    // Percentual de classificação.
+
     percentualTop() {
       if (!this.minhaPosicao || !this.totalMoradores) {
         return null
@@ -607,7 +710,9 @@ export default {
       )
     },
 
-    // Pontos necessários para subir uma posição.
+    // Pontos necessários para superar
+    // o participante anterior.
+
     pontosParaSubir() {
       if (!this.minhaPosicao) {
         return 0
@@ -621,14 +726,18 @@ export default {
 
       const anterior = this.ranking[indice - 1]
 
+      if (!anterior) {
+        return 0
+      }
+
       return Math.max(
         0,
-        anterior.pontos -
-        this.minhaPosicao.pontos + 1
+        anterior.pontos - this.minhaPosicao.pontos + 1
       )
     },
 
-    // Progresso para superar o morador anterior.
+    // Progresso para alcançar a próxima posição.
+
     progresso() {
       if (!this.minhaPosicao) {
         return 0
@@ -642,73 +751,142 @@ export default {
 
       const anterior = this.ranking[indice - 1]
 
-      return Math.min(
-        100,
-        this.minhaPosicao.pontos /
-        (anterior.pontos + 1) * 100
+      if (!anterior) {
+        return 0
+      }
+
+      return Math.max(
+        0,
+        Math.min(
+          100,
+          this.minhaPosicao.pontos /
+          (anterior.pontos + 1) * 100
+        )
       )
     }
   },
 
+  // MÉTODOS DO COMPONENTE
+
   methods: {
 
-    // Carrega o usuário pelo login existente.
-    carregarUsuario() {
+    // Padroniza os dados para comparação.
+
+    normalizar(valor) {
+      return String(valor || '')
+        .trim()
+        .toLowerCase()
+    },
+
+    // Leitura segura do localStorage.
+
+    ler(chave, padrao) {
       try {
-        const dados = localStorage.getItem(
-          'usuarioLogado'
-        )
-
-        this.usuario = dados
-          ? JSON.parse(dados)
-          : null
-
+        return JSON.parse(
+          localStorage.getItem(chave)
+        ) ?? padrao
       } catch {
-        this.usuario = null
+        return padrao
       }
     },
 
+    // Carrega o usuário e o histórico de descartes
+    // compartilhado com a tela inicial.
+
+    carregarDados() {
+      this.usuario = this.ler(
+        'usuarioLogado',
+        null
+      )
+
+      const dados = this.ler(
+        'recompensas',
+        {}
+      )
+
+      this.historico = Array.isArray(dados?.historico)
+        ? dados.historico
+        : []
+    },
+
     // Formata a pontuação no padrão brasileiro.
+
     formatarPontos(pontos) {
-      return new Intl.NumberFormat('pt-BR').format(pontos)
+      return new Intl.NumberFormat(
+        'pt-BR'
+      ).format(pontos)
     },
 
     // Retorna as iniciais do nome do morador.
+
     iniciais(nome) {
       return String(nome || 'Usuário')
         .trim()
         .split(/\s+/)
         .slice(0, 2)
-        .map(parte => parte.charAt(0).toUpperCase())
+        .map(parte =>
+          parte.charAt(0).toUpperCase()
+        )
         .join('')
     }
   },
 
-  // Executado quando o componente é montado.
+  // INICIALIZAÇÃO DO COMPONENTE
+
   mounted() {
-    this.carregarUsuario()
+    this.carregarDados()
+
+    // Atualização dos dados do usuário.
 
     window.addEventListener(
       'usuario-atualizado',
-      this.carregarUsuario
+      this.carregarDados
     )
+
+    // Atualização após registrar um descarte
+    // na tela inicial.
+
+    window.addEventListener(
+      'recompensas-atualizadas',
+      this.carregarDados
+    )
+
+    // Atualização dos dados entre abas.
 
     window.addEventListener(
       'storage',
-      this.carregarUsuario
+      this.carregarDados
+    )
+
+    // Atualização ao retornar para a página.
+
+    window.addEventListener(
+      'focus',
+      this.carregarDados
     )
   },
 
-  // Remove os eventos antes de desmontar o componente.
+  // LIMPEZA DOS EVENTOS
+
   beforeUnmount() {
     window.removeEventListener(
       'usuario-atualizado',
-      this.carregarUsuario
+      this.carregarDados
+    )
+
+    window.removeEventListener(
+      'recompensas-atualizadas',
+      this.carregarDados
     )
 
     window.removeEventListener(
       'storage',
-      this.carregarUsuario
+      this.carregarDados
+    )
+
+    window.removeEventListener(
+      'focus',
+      this.carregarDados
     )
   }
 }

@@ -330,8 +330,6 @@ const dadosIniciais = {
 export default {
   name: 'TelaInicial',
 
-  // ESTADOS DO COMPONENTE
-
   data() {
     return {
       usuario: {},
@@ -369,9 +367,15 @@ export default {
     }
   },
 
-  // PROPRIEDADES COMPUTADAS
-
   computed: {
+    condominio() {
+      return (
+        this.usuario.nomeCondominio ||
+        this.usuario.condominio ||
+        ''
+      )
+    },
+
     historico() {
       return Array.isArray(this.dados?.historico)
         ? this.dados.historico
@@ -386,8 +390,22 @@ export default {
       )
     },
 
+    meusDescartes() {
+      const email = this.normalizar(
+        this.usuario.email
+      )
+
+      if (!email) {
+        return []
+      }
+
+      return this.historico.filter(registro =>
+        this.normalizar(registro.usuarioEmail) === email
+      )
+    },
+
     impacto() {
-      return this.historico.reduce(
+      return this.meusDescartes.reduce(
         (total, item) =>
           total + (Number(item.peso) || 0),
         0
@@ -398,9 +416,7 @@ export default {
       const lista = this.dados?.recompensas
 
       return Array.isArray(lista)
-        ? lista
-            .filter(item => item.ativo)
-            .slice(0, 3)
+        ? lista.filter(item => item.ativo).slice(0, 3)
         : []
     },
 
@@ -427,7 +443,7 @@ export default {
     },
 
     ultimo() {
-      const datas = this.historico
+      const datas = this.meusDescartes
         .map(item => this.dataRegistro(item))
         .filter(Number.isFinite)
 
@@ -457,12 +473,101 @@ export default {
       const dias = Math.floor(minutos / 1440)
 
       return `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+    },
+
+    rankingCondominio() {
+      const emailAtual = this.normalizar(
+        this.usuario.email
+      )
+
+      const condominioAtual = this.normalizar(
+        this.condominio
+      )
+
+      if (!emailAtual || !condominioAtual) {
+        return []
+      }
+
+      const moradores = new Map()
+
+      moradores.set(emailAtual, {
+        id: emailAtual,
+        email: emailAtual,
+        nome: this.usuario.nome || 'Usuário',
+        pontos: 0
+      })
+
+      this.historico.forEach(registro => {
+        const email = this.normalizar(
+          registro.usuarioEmail
+        )
+
+        const local = this.normalizar(
+          registro.local
+        )
+
+        if (!email || local !== condominioAtual) {
+          return
+        }
+
+        const pontos = Number(registro.pontos)
+
+        if (!Number.isFinite(pontos) || pontos < 0) {
+          return
+        }
+
+        if (!moradores.has(email)) {
+          moradores.set(email, {
+            id: email,
+            email,
+            nome: registro.usuarioNome || 'Morador',
+            pontos: 0
+          })
+        }
+
+        moradores.get(email).pontos += pontos
+      })
+
+      return Array.from(moradores.values())
+        .sort((a, b) =>
+          b.pontos - a.pontos ||
+          a.nome.localeCompare(b.nome, 'pt-BR') ||
+          a.id.localeCompare(b.id)
+        )
+        .map((morador, index) => ({
+          ...morador,
+          posicao: index + 1
+        }))
+    },
+
+    minhaPosicao() {
+      const email = this.normalizar(
+        this.usuario.email
+      )
+
+      return this.rankingCondominio.find(
+        morador => morador.email === email
+      )
+    },
+
+    posicaoRanking() {
+      return this.minhaPosicao
+        ? `${this.minhaPosicao.posicao}º`
+        : '—'
+    },
+
+    pontosRanking() {
+      return this.minhaPosicao?.pontos ?? 0
     }
   },
 
-  // MÉTODOS DO COMPONENTE
-
   methods: {
+    normalizar(valor) {
+      return String(valor || '')
+        .trim()
+        .toLowerCase()
+    },
+
     ler(chave, padrao) {
       try {
         return JSON.parse(
@@ -560,11 +665,7 @@ export default {
         item => item.nome === this.tipoResiduo
       )
 
-      const local =
-        this.usuario.nomeCondominio ||
-        this.usuario.condominio
-
-      // VALIDAÇÃO DO USUÁRIO
+      const local = this.condominio
 
       if (!this.usuario.email) {
         this.mostrarMensagem(
@@ -575,8 +676,6 @@ export default {
         return
       }
 
-      // VALIDAÇÃO DO MATERIAL
-
       if (!material) {
         this.mostrarMensagem(
           'Selecione o tipo de material.',
@@ -586,12 +685,7 @@ export default {
         return
       }
 
-      // VALIDAÇÃO DO PESO
-
-      if (
-        !Number.isFinite(kg) ||
-        kg <= 0
-      ) {
+      if (!Number.isFinite(kg) || kg <= 0) {
         this.mostrarMensagem(
           'Informe um peso válido.',
           true
@@ -599,8 +693,6 @@ export default {
 
         return
       }
-
-      // VALIDAÇÃO DO CONDOMÍNIO
 
       if (!local) {
         this.mostrarMensagem(
@@ -618,14 +710,12 @@ export default {
 
       if (!atuais) {
         this.mostrarMensagem(
-          'Acesse Recompensas para inicializar os dados do projeto.',
+          'Não foi possível carregar os dados.',
           true
         )
 
         return
       }
-
-      // CÁLCULO LOCAL DOS PONTOS
 
       const pontos = Math.round(
         kg * material.pontosPorKg
@@ -636,9 +726,7 @@ export default {
       const registro = {
         id: crypto.randomUUID(),
 
-        data: data.toLocaleDateString(
-          'pt-BR'
-        ),
+        data: data.toLocaleDateString('pt-BR'),
 
         criadoEm: data.toISOString(),
 
@@ -652,21 +740,22 @@ export default {
 
         pontos,
 
-        usuarioEmail: this.usuario.email
+        usuarioEmail: this.usuario.email,
+
+        usuarioNome: this.usuario.nome || 'Morador',
+
+        apartamento: this.usuario.apartamento || '',
+
+        foto: this.usuario.foto || ''
       }
 
-      const registros = Array.isArray(
-        atuais.historico
-      )
+      const registros = Array.isArray(atuais.historico)
         ? atuais.historico
         : []
-
-      // SALVAMENTO LOCAL
 
       try {
         localStorage.setItem(
           'recompensas',
-
           JSON.stringify({
             ...atuais,
 
@@ -703,8 +792,6 @@ export default {
     }
   },
 
-  // INICIALIZAÇÃO DO COMPONENTE
-
   mounted() {
     this.carregar()
 
@@ -732,8 +819,6 @@ export default {
       this.carregar
     )
   },
-
-  // LIMPEZA DOS EVENTOS
 
   beforeUnmount() {
     clearInterval(this.relogio)
