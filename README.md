@@ -128,7 +128,7 @@ Projeto desenvolvido no contexto de aprendizagem e aplicação prática de conhe
 - **Projeto:** The Recycling - Versão Web 
 - **Tecnologias principais:** Vue.js 3, JavaScript e Vite
 - **Repositório:** [The-Recycling-WEB](https://github.com/karenMotasilva/The-Recycling-WEB)
-- - **Local / Ano:** Recife - PE, 2026
+-  **Local / Ano:** Recife - PE, 2026
 ---
 
 ## 💚 Contribuição
