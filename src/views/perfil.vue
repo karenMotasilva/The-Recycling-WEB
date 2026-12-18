@@ -1,179 +1,4 @@
-<script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-const router = useRouter()
-
-const CHAVE_CONDOMINIOS = 'condominiosCadastrados'
-
-const CONDOMINIOS_PADRAO = [
-  'Condomínio Jardim das Flores',
-  'Condomínio Parque Verde',
-  'Condomínio Vista Bela',
-  'Condomínio Solar das Palmeiras'
-]
-
-const condominios = ref([...CONDOMINIOS_PADRAO.map(nome => ({nome}))])
-
-const usuario = reactive({
-  nome: 'Usuário',
-  email: 'usuario@email.com',
-  tipoUsuario: ' Morador',
-  nomeCondominio: 'Condomínio Jardim das Flores',
-  pontos: 1250,
-  foto: ''
-})
-
-const editando = ref(false)
-const mensagem = ref('')
-const inputFoto = ref(null)
-
-const form = reactive({
-  nome: '',
-  email: '',
-  condominioSelecionado: '',
-  novoCondominio: ''
-})
-
-const iniciais = computed(() =>
-  usuario.nome
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase() || '')
-    .join('')
-)
-
-const pontosFormatados = computed(() =>
-  new Intl.NumberFormat('pt-BR').format(usuario.pontos)
-)
-
-function mostrarMensagem(texto) {
-  mensagem.value = texto
-  setTimeout(() => (mensagem.value = ''), 3000)
-}
-// na ausencia do banco de dados e necessario criar um localStorage para armazenar os dados 
-function salvarNoStorage() {
-  localStorage.setItem(
-    'usuarioLogado',
-    JSON.stringify({
-      nome: usuario.nome,
-      email: usuario.email,
-      tipoUsuario: usuario.tipoUsuario,
-      nomeCondominio: usuario.nomeCondominio,
-      foto: usuario.foto
-    })
-  )
-  window.dispatchEvent(new Event('usuario-atualizado'))
-}
-
-function carregarDados() {
-  const listaSalva = localStorage.getItem(CHAVE_CONDOMINIOS)
-  if (listaSalva) {
-    const salvos = JSON.parse(listaSalva)
-    condominios.value = [...new Set([...CONDOMINIOS_PADRAO, ...salvos])]
-  }
-
-  const dados = localStorage.getItem('usuarioLogado')
-  if (!dados) return
-
-  const parsed = JSON.parse(dados)
-  usuario.nome = parsed.nome || usuario.nome // ou ele recebe um novo nome OU permanece o mesmo seguindo a mesma regra na sequencia
-  usuario.email = parsed.email || usuario.email
-  usuario.tipoUsuario = parsed.tipoUsuario || usuario.tipoUsuario
-  usuario.nomeCondominio = parsed.nomeCondominio || usuario.nomeCondominio
-  usuario.foto = parsed.foto || ''
-
-  if (
-    usuario.nomeCondominio &&
-    !condominios.value.some(
-      cond => cond.nome === usuario.nomeCondominio
-    )
-  ) {
-    condominios.value.push({
-      nome: usuario.nomeCondominio
-    })
-  }
-}// verifica duas coisas  se o usuário tem um condomínio salvo e se esse nome ainda não está na lista
-
-// segue alguns parametros para poder inserir uma foto em tamanho MB e altura e largura
-function selecionarFoto(evento) {
-  const arquivo = evento.target.files?.[0]
-  if (!arquivo) return
-
-  if (!arquivo.type.startsWith('image/')) {
-    mostrarMensagem('Selecione uma imagem válida da galeria.')
-    evento.target.value = ''
-    return
-  }
-
-  if (arquivo.size > 2 * 1024 * 1024) {
-    mostrarMensagem('A imagem deve ter no máximo 2 MB.')
-    evento.target.value = ''
-    return
-  }
-
-  const leitor = new FileReader()
-  leitor.onload = () => {
-    usuario.foto = String(leitor.result || '')
-    try {
-      salvarNoStorage()
-      mostrarMensagem('Foto de perfil atualizada.')
-    } catch {
-      mostrarMensagem('Não foi possível salvar a foto (imagem muito grande).')
-    }
-    evento.target.value = ''
-  }
-  leitor.readAsDataURL(arquivo)
-}
-
-function abrirEdicao() {
-  form.nome = usuario.nome
-  form.email = usuario.email
-  form.condominioSelecionado = usuario.nomeCondominio
-  form.novoCondominio = ''
-  editando.value = true
-}
-
-//Uso do form faz as alterações ficam guardadas só dentro do modal quando você clica em salvar a função
-
-function salvarDados() {
-  let condominioFinal = form.condominioSelecionado
-
-  if (form.condominioSelecionado === '__novo__') {
-    const novo = form.novoCondominio.trim()
-    if (!novo) return
-
-    condominioFinal = novo
-   if (!condominios.value.some(cond => cond.nome === novo)) {
-  condominios.value.push({
-    nome: novo
-  })
-
-  localStorage.setItem(
-    CHAVE_CONDOMINIOS,
-    JSON.stringify(condominios.value)
-  )
-}
-  }
-
-  usuario.nome = form.nome.trim()
-  usuario.email = form.email.trim().toLowerCase()
-  usuario.nomeCondominio = condominioFinal
-
-  salvarNoStorage()
-  editando.value = false
-  mostrarMensagem('Dados atualizados com sucesso.')
-}
-
-function sair() {
-  localStorage.removeItem('usuarioLogado')
-  window.dispatchEvent(new Event('usuario-atualizado'))
-  router.push('/login')
-}
-//gancho de ciclo de vida  garante que os dados salvos no sejam carregados logo que o usuário abre a página de Perfil "onMounted"
-onMounted(carregarDados)
-</script>
 
 <template>
   <div class="pagina">
@@ -309,6 +134,240 @@ onMounted(carregarDados)
     </Teleport>
   </div>
 </template>
+
+
+<script>
+import { useRouter } from 'vue-router'
+
+export default {
+  name: 'Perfil',
+
+  data() {
+    return {
+      router: null,
+
+      condominios: [
+        { nome: 'Condomínio Jardim das Flores' },
+        { nome: 'Condomínio Parque Verde' },
+        { nome: 'Condomínio Vista Bela' },
+        { nome: 'Condomínio Solar das Palmeiras' }
+      ],
+
+      usuario: {
+        nome: 'Usuário',
+        email: 'usuario@email.com',
+        tipoUsuario: 'Morador',
+        nomeCondominio: 'Condomínio Jardim das Flores',
+        pontos: '',
+        foto: ''
+      },
+
+      editando: false,
+      mensagem: '',
+      inputFoto: null,
+
+      form: {
+        nome: '',
+        email: '',
+        condominioSelecionado: '',
+        novoCondominio: ''
+      }
+    }
+  },
+
+  computed: {
+    iniciais() {
+      return this.usuario.nome
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(parte => parte[0]?.toUpperCase() || '')
+        .join('')
+    },
+
+    pontosFormatados() {
+      return new Intl.NumberFormat('pt-BR')
+        .format(this.usuario.pontos)
+    }
+  },
+
+  methods: {
+    mostrarMensagem(texto) {
+      this.mensagem = texto
+
+      setTimeout(() => {
+        this.mensagem = ''
+      }, 3000)
+    },
+
+    salvarNoStorage() {
+      localStorage.setItem(
+        'usuarioLogado',
+        JSON.stringify({
+          nome: this.usuario.nome,
+          email: this.usuario.email,
+          tipoUsuario: this.usuario.tipoUsuario,
+          nomeCondominio: this.usuario.nomeCondominio,
+          foto: this.usuario.foto
+        })
+      )
+
+      window.dispatchEvent(
+        new Event('usuario-atualizado')
+      )
+    },
+
+    carregarDados() {
+      const listaSalva = localStorage.getItem(
+        'condominiosCadastrados'
+      )
+
+      if (listaSalva) {
+        const salvos = JSON.parse(listaSalva)
+
+        this.condominios = [
+          ...new Map(
+            [
+              ...this.condominios,
+              ...salvos.map(item =>
+                typeof item === 'string'
+                  ? { nome: item }
+                  : item
+              )
+            ].map(item => [item.nome, item])
+          ).values()
+        ]
+      }
+
+      const dados = localStorage.getItem('usuarioLogado')
+
+      if (!dados) return
+
+      const parsed = JSON.parse(dados)
+
+      this.usuario.nome = parsed.nome || this.usuario.nome
+      this.usuario.email = parsed.email || this.usuario.email
+      this.usuario.tipoUsuario = parsed.tipoUsuario || this.usuario.tipoUsuario
+      this.usuario.nomeCondominio = parsed.nomeCondominio || this.usuario.nomeCondominio
+      this.usuario.foto = parsed.foto || ''
+
+      if (
+        this.usuario.nomeCondominio &&
+        !this.condominios.some(
+          cond => cond.nome === this.usuario.nomeCondominio
+        )
+      ) {
+        this.condominios.push({
+          nome: this.usuario.nomeCondominio
+        })
+      }
+    },
+
+    abrirGaleria() {
+      this.$refs.inputFoto?.click()
+    },
+
+    selecionarFoto(evento) {
+      const arquivo = evento.target.files?.[0]
+
+      if (!arquivo) return
+
+      if (!arquivo.type.startsWith('image/')) {
+        this.mostrarMensagem('Selecione uma imagem válida da galeria.')
+        evento.target.value = ''
+        return
+      }
+
+      if (arquivo.size > 2 * 1024 * 1024) {
+        this.mostrarMensagem('A imagem deve ter no máximo 2 MB.')
+        evento.target.value = ''
+        return
+      }
+
+      const leitor = new FileReader()
+
+      leitor.onload = () => {
+        this.usuario.foto = String(leitor.result || '')
+
+        try {
+          this.salvarNoStorage()
+          this.mostrarMensagem('Foto de perfil atualizada.')
+        } catch {
+          this.mostrarMensagem(
+            'Não foi possível salvar a foto (imagem muito grande).'
+          )
+        }
+
+        evento.target.value = ''
+      }
+
+      leitor.readAsDataURL(arquivo)
+    },
+
+    abrirEdicao() {
+      this.form.nome = this.usuario.nome
+      this.form.email = this.usuario.email
+      this.form.condominioSelecionado = this.usuario.nomeCondominio
+      this.form.novoCondominio = ''
+
+      this.editando = true
+    },
+
+    salvarDados() {
+      let condominioFinal = this.form.condominioSelecionado
+
+      if (condominioFinal === '__novo__') {
+        const novo = this.form.novoCondominio.trim()
+
+        if (!novo) return
+
+        condominioFinal = novo
+
+        if (
+          !this.condominios.some(
+            cond => cond.nome.toLowerCase() === novo.toLowerCase()
+          )
+        ) {
+          this.condominios.push({
+            nome: novo
+          })
+
+          localStorage.setItem(
+            'condominiosCadastrados',
+            JSON.stringify(this.condominios)
+          )
+        }
+      }
+
+      this.usuario.nome = this.form.nome.trim()
+      this.usuario.email = this.form.email.trim().toLowerCase()
+      this.usuario.nomeCondominio = condominioFinal
+
+      this.salvarNoStorage()
+
+      this.editando = false
+
+      this.mostrarMensagem('Dados atualizados com sucesso.')
+    },
+
+    sair() {
+      localStorage.removeItem('usuarioLogado')
+
+      window.dispatchEvent(
+        new Event('usuario-atualizado')
+      )
+
+      this.router.push('/login')
+    }
+  },
+
+  mounted() {
+    this.router = useRouter()
+
+    this.carregarDados()
+  }
+}
+</script>
 
 <style scoped>
 .alerta-perfil {
