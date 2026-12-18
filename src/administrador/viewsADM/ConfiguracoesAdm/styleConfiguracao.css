@@ -1,117 +1,76 @@
-.adm-configuracoes {
+.pagina-configuracoes {
   width: 100%;
-  min-height: 100vh;
-  padding: 28px;
-  box-sizing: border-box;
+  padding: 30px;
   background: #EAF5F6;
+  min-height: 100%;
+  box-sizing: border-box;
   color: #26383D;
 }
 
+/* Cabeçalho */
 .config-cabecalho {
-  margin-bottom: 28px;
+  margin-bottom: 25px;
 }
 
 .config-cabecalho h1 {
-  margin: 0 0 8px;
-  color: #123B46;
   font-size: 27px;
+  font-weight: 700;
+  color: #123B46;
+  margin: 0 0 7px;
 }
 
 .config-cabecalho p {
-  margin: 0;
   color: #7B898D;
   font-size: 14px;
-}
-
-.config-layout {
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-
-.config-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid #DCE8EA;
-  border-radius: 16px;
-  background: #FFFFFF;
-  box-shadow: 0 4px 15px rgba(18, 59, 70, 0.08);
-}
-
-.config-menu button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 13px;
-  border: none;
-  border-radius: 9px;
-  background: transparent;
-  color: #587078;
-  text-align: left;
-  font-size: 13px;
-  cursor: pointer;
-}
-
-.config-menu button span {
-  font-size: 17px;
-}
-
-.config-menu button:hover,
-.config-menu button.selecionada {
-  background: #EAF5F6;
-  color: #087F8C;
-  font-weight: 600;
-}
-
-.config-conteudo {
-  min-width: 0;
-}
-
-.config-card {
-  padding: 25px;
-  border: 1px solid #DCE8EA;
-  border-radius: 16px;
-  background: #FFFFFF;
-  box-shadow: 0 4px 15px rgba(18, 59, 70, 0.08);
-}
-
-.config-titulo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 26px;
-}
-
-.config-titulo h2 {
-  margin: 0 0 7px;
-  color: #123B46;
-  font-size: 19px;
-}
-
-.config-titulo p {
   margin: 0;
+}
+
+/* Cartões */
+.config-card {
+  background: #FFFFFF;
+  padding: 25px;
+  border-radius: 18px;
+  border: 1px solid #DCE8EA;
+  box-shadow: 0 4px 15px rgba(18, 59, 70, 0.06);
+  margin-bottom: 22px;
+}
+
+/* Cabeçalho dos cartões */
+.config-card-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 25px;
+}
+
+.config-card-cabecalho h2 {
+  color: #123B46;
+  font-size: 18px;
+  margin: 0 0 5px;
+}
+
+.config-card-cabecalho p {
   color: #7B898D;
   font-size: 13px;
+  margin: 0;
 }
 
+/* Ícones */
 .config-icone {
-  display: flex;
-  width: 48px;
-  height: 48px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
+  width: 46px;
+  height: 46px;
   border-radius: 12px;
   background: #BFE9DE;
-  font-size: 22px;
+  color: #087F8C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  flex-shrink: 0;
 }
 
-.config-campos {
+/* Organização dos campos */
+.config-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
@@ -120,124 +79,232 @@
 .config-campo {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  min-width: 0;
+  gap: 9px;
 }
 
 .config-campo label {
+  font-size: 13px;
+  font-weight: 600;
   color: #123B46;
+}
+
+.config-campo input:not([type="checkbox"]) {
+  width: 100%;
+  height: 44px;
+  padding: 0 13px;
+  border: 1px solid #DCE8EA;
+  border-radius: 9px;
+  background: #FFFFFF;
+  color: #26383D;
+  font-size: 13px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.config-campo input:focus {
+  border-color: #087F8C;
+  box-shadow: 0 0 0 3px rgba(8, 127, 140, 0.10);
+}
+
+.config-campo input:disabled {
+  background: #F1F5F5;
+  color: #7B898D;
+  cursor: not-allowed;
+}
+
+/* Botões */
+.config-acoes {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 23px;
+}
+
+.config-botao {
+  border: none;
+  border-radius: 9px;
+  background: #087F8C;
+  color: #FFFFFF;
+  padding: 12px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: 0.2s;
+}
+
+.config-botao:hover {
+  background: #123B46;
+}
+
+/* Dias de coleta */
+/* Dias de coleta */
+.config-dias {
+  margin-top: 22px;
+}
+
+.dias-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dia-opcao {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  border: 1px solid #DCE8EA;
+  border-radius: 9px;
+  font-size: 12px;
+  cursor: pointer;
+  color: #26383D;
+}
+
+.dia-opcao input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  flex-shrink: 0;
+  accent-color: #087F8C;
+}
+
+/* Categorias */
+.categorias-lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.categoria-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #F5FAFA;
+  border: 1px solid #DCE8EA;
+  padding: 13px 15px;
+  border-radius: 10px;
+}
+
+.categoria-item div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #123B46;
+}
+
+.categoria-item div i {
+  color: #087F8C;
+  font-size: 17px;
+}
+
+.categoria-remover {
+  border: none;
+  background: transparent;
+  color: #C83E36;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.categoria-adicionar {
+  display: flex;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.categoria-adicionar input {
+  flex: 1;
+  min-width: 0;
+  height: 43px;
+  border: 1px solid #DCE8EA;
+  border-radius: 9px;
+  padding: 0 13px;
+  outline: none;
+  font-size: 13px;
+}
+
+.categoria-adicionar input:focus {
+  border-color: #087F8C;
+}
+
+/* Pontuação */
+.config-pontuacao {
+  max-width: 400px;
+}
+
+.config-pontos-input {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.config-pontos-input input {
+  max-width: 150px;
+}
+
+.config-pontos-input span {
+  color: #087F8C;
   font-size: 13px;
   font-weight: 600;
 }
 
-.config-campo input {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 13px;
-  border: 1px solid #DCE8EA;
-  border-radius: 9px;
-  background: #F5F7F7;
-  color: #587078;
-  font-size: 14px;
-}
-
-.config-aviso {
-  margin: 22px 0 0;
-  padding: 13px;
-  border-radius: 9px;
-  background: #EAF5F6;
-  color: #587078;
-  font-size: 12px;
-  line-height: 1.6;
-}
-
-.preferencia-item,
-.gerenciamento-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  padding: 19px 0;
-  border-bottom: 1px solid #DCE8EA;
-}
-
-.preferencia-item:last-of-type,
-.gerenciamento-item:last-of-type {
-  border-bottom: none;
-}
-
-.preferencia-item strong,
-.gerenciamento-item strong {
-  display: block;
-  margin-bottom: 6px;
-  color: #123B46;
-  font-size: 14px;
-}
-
-.preferencia-item p,
-.gerenciamento-item p {
-  margin: 0;
+.config-pontuacao small {
   color: #7B898D;
   font-size: 12px;
   line-height: 1.5;
 }
 
-.preferencia-item input {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  accent-color: #087F8C;
-  cursor: pointer;
-}
-
-.config-sucesso {
-  margin: 18px 0 0;
-  color: #218653;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.botao-restaurar,
-.botao-sair {
-  flex-shrink: 0;
-  padding: 10px 17px;
-  border: none;
-  border-radius: 9px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.botao-restaurar {
+/* Aviso da conta */
+.config-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   background: #EAF5F6;
-  color: #087F8C;
+  color: #587078;
+  padding: 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  margin-top: 20px;
 }
 
-.botao-sair {
+.config-aviso i {
+  color: #087F8C;
+  font-size: 16px;
+}
+
+/* Mensagens */
+.config-mensagem {
+  padding: 13px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+  margin-bottom: 20px;
+}
+
+.config-mensagem.sucesso {
+  background: #E5F5EC;
+  color: #218653;
+}
+
+.config-mensagem.erro {
   background: #FCEAE8;
   color: #C83E36;
 }
 
-@media (max-width: 850px) {
-  .config-layout {
-    grid-template-columns: 1fr;
-  }
+/* Responsividade */
+@media (max-width: 768px) {
 
-  .config-menu {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 600px) {
-  .adm-configuracoes {
+  .pagina-configuracoes {
     padding: 18px;
   }
 
-  .config-campos {
-    grid-template-columns: 1fr;
-  }
-
-  .config-menu {
+  .config-grid,
+  .categorias-lista {
     grid-template-columns: 1fr;
   }
 
@@ -245,8 +312,17 @@
     padding: 18px;
   }
 
-  .preferencia-item,
-  .gerenciamento-item {
-    align-items: flex-start;
+  .categoria-adicionar {
+    flex-direction: column;
+  }
+
+  .config-acoes {
+    justify-content: stretch;
+  }
+
+  .config-acoes .config-botao,
+  .categoria-adicionar .config-botao {
+    width: 100%;
   }
 }
+

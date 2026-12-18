@@ -1,107 +1,3 @@
-<script setup>
-import { reactive, ref, watch, onMounted, onUnmounted } from 'vue'
-
-const props = defineProps({
-  aberto: {
-    type: Boolean,
-    required: true
-  }
-})
-
-const emit = defineEmits(['fechar', 'redefinida'])
-
-// Libera os campos de nova senha apenas após confirmar o e-mail exato
-const emailVerificado = ref(false)
-
-const form = reactive({
-  email: '',
-  novaSenha: '',
-  confirmarSenha: ''
-})
-
-const mostrarSenha = ref(false)
-const erro = ref('')
-
-function limparFormulario() {
-  emailVerificado.value = false
-  form.email = ''
-  form.novaSenha = ''
-  form.confirmarSenha = ''
-  mostrarSenha.value = false
-  erro.value = ''
-}
-
-function fechar() {
-  limparFormulario()
-  emit('fechar')
-}
-
-// Etapa 1: só avança se o e-mail digitado for estritamente igual ao cadastrado
-function verificarEmail() {
-  erro.value = ''
-
-  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
-  const existe = usuarios.some(item => item.email === form.email)
-
-  if (!existe) {
-    erro.value = 'E-mail não encontrado. Digite exatamente como foi cadastrado.'
-    return
-  }
-
-  emailVerificado.value = true
-}
-
-// Etapa 2: salva a nova senha para o e-mail já validado
-function redefinirSenha() {
-  erro.value = ''
-
-  if (form.novaSenha.length < 6) {
-    erro.value = 'A nova senha precisa ter pelo menos 6 caracteres.'
-    return
-  }
-
-  if (form.novaSenha !== form.confirmarSenha) {
-    erro.value = 'As senhas não conferem.'
-    return
-  }
-
-  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
-  const indice = usuarios.findIndex(item => item.email === form.email)
-
-  if (indice === -1) {
-    emailVerificado.value = false
-    erro.value = 'E-mail não encontrado.'
-    return
-  }
-
-  usuarios[indice].senha = form.novaSenha
-  localStorage.setItem('usuariosCadastrados', JSON.stringify(usuarios))
-
-  emit('redefinida', form.email)
-  limparFormulario()
-}
-
-// Se o e-mail for alterado após a verificação, bloqueia novamente a redefinição
-watch(() => form.email, () => {
-  if (emailVerificado.value) {
-    emailVerificado.value = false
-    form.novaSenha = ''
-    form.confirmarSenha = ''
-  }
-})
-
-function aoPressionarEsc(event) {
-  if (event.key === 'Escape' && props.aberto) fechar()
-}
-
-watch(() => props.aberto, (aberto) => {
-  if (!aberto) limparFormulario()
-})
-
-onMounted(() => window.addEventListener('keydown', aoPressionarEsc))
-onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
-</script>
-
 <template>
   <Teleport to="body">
     <Transition name="popup">
@@ -152,7 +48,7 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
             </div>
           </form>
 
-          <!-- Etapa 2: liberada somente após o e-mail bater estritamente -->
+          <!-- Etapa 2: liberada somente após o e-mail bater exatamente -->
           <form v-else class="modal-formulario" @submit.prevent="redefinirSenha">
             <div class="campo-formulario">
               <label for="rec-email-confirmado">E-mail confirmado</label>
@@ -205,3 +101,143 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
     </Transition>
   </Teleport>
 </template>
+
+<script>
+export default {
+  name: 'EsqueciSenhaModal',
+
+  props: {
+    aberto: {
+      type: Boolean,
+      required: true
+    }
+  },
+
+  emits: ['fechar', 'senha-redefinida'],
+
+  data() {
+    return {
+      // Libera os campos de nova senha apenas após confirmar o e-mail exato
+      emailVerificado: false,
+
+      form: {
+        email: '',
+        novaSenha: '',
+        confirmarSenha: ''
+      },
+
+      mostrarSenha: false,
+      erro: ''
+    }
+  },
+
+  watch: {
+    aberto(estaAberto) {
+      if (!estaAberto) {
+        this.limparFormulario()
+      }
+    },
+
+    // Se o e-mail for alterado após a verificação, bloqueia novamente a redefinição
+    'form.email'() {
+      if (this.emailVerificado) {
+        this.emailVerificado = false
+        this.form.novaSenha = ''
+        this.form.confirmarSenha = ''
+      }
+    }
+  },
+
+  methods: {
+    lerUsuarios() {
+      try {
+        const salvos = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
+        return Array.isArray(salvos) ? salvos : []
+      } catch {
+        return []
+      }
+    },
+
+    limparFormulario() {
+      this.emailVerificado = false
+      this.form.email = ''
+      this.form.novaSenha = ''
+      this.form.confirmarSenha = ''
+      this.mostrarSenha = false
+      this.erro = ''
+    },
+
+    fechar() {
+      this.limparFormulario()
+      this.$emit('fechar')
+    },
+
+    // Etapa 1: só avança se o e-mail digitado for exatamente igual ao cadastrado
+    verificarEmail() {
+      this.erro = ''
+
+      const emailDigitado = this.form.email.trim().toLowerCase()
+      const usuarios = this.lerUsuarios()
+      const existe =
+        emailDigitado &&
+        usuarios.some(
+          item => String(item.email || '').trim().toLowerCase() === emailDigitado
+        )
+
+      if (!existe) {
+        this.erro = 'E-mail não encontrado. Digite exatamente como foi cadastrado.'
+        return
+      }
+
+      this.emailVerificado = true
+    },
+
+    // Etapa 2: salva a nova senha para o e-mail já validado
+    redefinirSenha() {
+      this.erro = ''
+
+      if (this.form.novaSenha.length < 6) {
+        this.erro = 'A nova senha precisa ter pelo menos 6 caracteres.'
+        return
+      }
+
+      if (this.form.novaSenha !== this.form.confirmarSenha) {
+        this.erro = 'As senhas não conferem.'
+        return
+      }
+
+      const emailDigitado = this.form.email.trim().toLowerCase()
+      const usuarios = this.lerUsuarios()
+      const indice = usuarios.findIndex(
+        item => String(item.email || '').trim().toLowerCase() === emailDigitado
+      )
+
+      if (indice === -1) {
+        this.emailVerificado = false
+        this.erro = 'E-mail não encontrado.'
+        return
+      }
+
+      usuarios[indice].senha = this.form.novaSenha
+      localStorage.setItem('usuariosCadastrados', JSON.stringify(usuarios))
+
+      this.$emit('senha-redefinida', emailDigitado)
+      this.limparFormulario()
+    },
+
+    aoPressionarEsc(event) {
+      if (event.key === 'Escape' && this.aberto) {
+        this.fechar()
+      }
+    }
+  },
+
+  mounted() {
+    window.addEventListener('keydown', this.aoPressionarEsc)
+  },
+
+  beforeUnmount() {
+    window.removeEventListener('keydown', this.aoPressionarEsc)
+  }
+}
+</script>

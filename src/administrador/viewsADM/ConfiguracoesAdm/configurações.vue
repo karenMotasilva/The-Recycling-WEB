@@ -1,223 +1,385 @@
 <template>
-  <div class="pagina adm-configuracoes">
+  <div class="pagina-configuracoes">
+
+    <!-- Cabeçalho da página -->
     <div class="config-cabecalho">
       <div>
         <h1>Configurações</h1>
-        <p>Gerencie as informações e preferências do painel administrativo.</p>
+        <p>Gerencie as informações e preferências do condomínio.</p>
       </div>
     </div>
 
-    <div class="config-layout">
+    <!-- Mensagem de confirmação -->
+    <div
+      v-if="mensagem"
+      class="config-mensagem"
+      :class="tipoMensagem"
+    >
+      {{ mensagem }}
+    </div>
 
-      <div class="config-menu">
-        <button
-          v-for="aba in abas"
-          :key="aba.id"
-          :class="{ selecionada: abaSelecionada === aba.id }"
-          @click="abaSelecionada = aba.id"
+    <!-- Dados do condomínio -->
+    <section class="config-card">
+
+      <div class="config-card-cabecalho">
+        <div class="config-icone">
+          <i class="bi bi-building"></i>
+        </div>
+
+        <div>
+          <h2>Dados do condomínio</h2>
+          <p>Informações gerais do condomínio cadastrado.</p>
+        </div>
+      </div>
+
+      <form @submit.prevent="salvarConfiguracoes">
+
+        <div class="config-grid">
+
+          <div class="config-campo">
+            <label>Nome do condomínio</label>
+
+            <input
+              type="text"
+              v-model="configuracoes.nomeCondominio"
+              placeholder="Nome do condomínio"
+              required
+            />
+          </div>
+
+          <div class="config-campo">
+            <label>Endereço</label>
+
+            <input
+              type="text"
+              v-model="configuracoes.endereco"
+              placeholder="Endereço do condomínio"
+            />
+          </div>
+
+          <div class="config-campo">
+            <label>Cidade</label>
+
+            <input
+              type="text"
+              v-model="configuracoes.cidade"
+              placeholder="Cidade"
+            />
+          </div>
+
+          <div class="config-campo">
+            <label>Telefone para contato</label>
+
+            <input
+              type="text"
+              v-model="configuracoes.telefone"
+              placeholder="(00) 00000-0000"
+            />
+          </div>
+
+        </div>
+
+        <div class="config-acoes">
+          <button type="submit" class="config-botao">
+            <i class="bi bi-check-lg"></i>
+            Salvar alterações
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- Configurações da coleta seletiva -->
+    <section class="config-card">
+
+      <div class="config-card-cabecalho">
+        <div class="config-icone">
+          <i class="bi bi-recycle"></i>
+        </div>
+
+        <div>
+          <h2>Coleta seletiva</h2>
+          <p>Configure as informações sobre a coleta no condomínio.</p>
+        </div>
+      </div>
+
+      <form @submit.prevent="salvarConfiguracoes">
+
+        <div class="config-grid">
+
+          <div class="config-campo">
+            <label>Horário de coleta</label>
+
+            <input
+              type="time"
+              v-model="configuracoes.horarioColeta"
+            />
+          </div>
+
+          <div class="config-campo">
+            <label>Local de descarte</label>
+
+            <input
+              type="text"
+              v-model="configuracoes.localDescarte"
+              placeholder="Ex: Área de coleta seletiva"
+            />
+          </div>
+
+        </div>
+
+        <div class="config-campo config-dias">
+          <label>Dias de coleta</label>
+
+          <div class="dias-lista">
+
+            <label
+              v-for="dia in diasSemana"
+              :key="dia"
+              class="dia-opcao"
+            >
+              <input
+                type="checkbox"
+                :value="dia"
+                v-model="configuracoes.diasColeta"
+              />
+
+              <span>{{ dia }}</span>
+            </label>
+
+          </div>
+        </div>
+
+        <div class="config-acoes">
+          <button type="submit" class="config-botao">
+            <i class="bi bi-check-lg"></i>
+            Salvar alterações
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- Categorias de materiais recicláveis -->
+    <section class="config-card">
+
+      <div class="config-card-cabecalho">
+        <div class="config-icone">
+          <i class="bi bi-box-seam"></i>
+        </div>
+
+        <div>
+          <h2>Materiais recicláveis</h2>
+          <p>Gerencie as categorias utilizadas na reciclagem.</p>
+        </div>
+      </div>
+
+      <div class="categorias-lista">
+
+        <div
+          v-for="(categoria, index) in configuracoes.categorias"
+          :key="index"
+          class="categoria-item"
         >
-          <span>{{ aba.icone }}</span>
-          {{ aba.nome }}
+          <div>
+            <i class="bi bi-recycle"></i>
+            <span>{{ categoria }}</span>
+          </div>
+
+          <button
+            type="button"
+            class="categoria-remover"
+            @click="removerCategoria(index)"
+            title="Remover categoria"
+          >
+            <i class="bi bi-trash"></i>
+          </button>
+        </div>
+
+      </div>
+
+      <div class="categoria-adicionar">
+
+        <input
+          type="text"
+          v-model="novaCategoria"
+          placeholder="Digite uma nova categoria"
+          @keyup.enter="adicionarCategoria"
+        />
+
+        <button
+          type="button"
+          class="config-botao"
+          @click="adicionarCategoria"
+        >
+          <i class="bi bi-plus-lg"></i>
+          Adicionar
         </button>
-      </div>
-
-      <div class="config-conteudo">
-
-        <section v-if="abaSelecionada === 'condominio'" class="config-card">
-          <div class="config-titulo">
-            <div>
-              <h2>Dados do condomínio</h2>
-              <p>Informações do condomínio vinculado à administração.</p>
-            </div>
-            <span class="config-icone">🏢</span>
-          </div>
-
-          <div class="config-campos">
-            <div class="config-campo">
-              <label>Nome do condomínio</label>
-              <input :value="condominio.nome" readonly />
-            </div>
-
-            <div class="config-campo">
-              <label>CNPJ</label>
-              <input :value="condominio.cnpj || 'Não informado'" readonly />
-            </div>
-          </div>
-
-          <p class="config-aviso">
-            Os dados do condomínio são obtidos do cadastro vinculado à conta administrativa.
-          </p>
-        </section>
-
-        <section v-if="abaSelecionada === 'perfil'" class="config-card">
-          <div class="config-titulo">
-            <div>
-              <h2>Perfil administrativo</h2>
-              <p>Consulte as informações da conta que está acessando o painel.</p>
-            </div>
-            <span class="config-icone">👤</span>
-          </div>
-
-          <div class="config-campos">
-            <div class="config-campo">
-              <label>Nome</label>
-              <input :value="administrador.nome || 'Não informado'" readonly />
-            </div>
-
-            <div class="config-campo">
-              <label>E-mail</label>
-              <input :value="administrador.email || 'Não informado'" readonly />
-            </div>
-
-            <div class="config-campo">
-              <label>Tipo de acesso</label>
-              <input value="Administrador" readonly />
-            </div>
-          </div>
-
-          <p class="config-aviso">
-            As informações do perfil são apenas para consulta nesta versão.
-          </p>
-        </section>
-
-        <section v-if="abaSelecionada === 'preferencias'" class="config-card">
-          <div class="config-titulo">
-            <div>
-              <h2>Preferências</h2>
-              <p>Escolha como deseja utilizar o painel administrativo.</p>
-            </div>
-            <span class="config-icone">⚙️</span>
-          </div>
-
-          <div class="preferencia-item">
-            <div>
-              <strong>Notificações de novos descartes</strong>
-              <p>Ativar avisos sobre novos registros de descarte.</p>
-            </div>
-
-            <input
-              v-model="preferencias.notificacoesDescartes"
-              type="checkbox"
-              @change="salvarPreferencias"
-            />
-          </div>
-
-          <div class="preferencia-item">
-            <div>
-              <strong>Notificações de resgates</strong>
-              <p>Ativar avisos sobre resgates de recompensas.</p>
-            </div>
-
-            <input
-              v-model="preferencias.notificacoesResgates"
-              type="checkbox"
-              @change="salvarPreferencias"
-            />
-          </div>
-
-          <div class="preferencia-item">
-            <div>
-              <strong>Atualização automática</strong>
-              <p>Atualizar as informações do painel ao retornar à página.</p>
-            </div>
-
-            <input
-              v-model="preferencias.atualizacaoAutomatica"
-              type="checkbox"
-              @change="salvarPreferencias"
-            />
-          </div>
-
-          <div class="preferencia-item">
-            <div>
-              <strong>Exibir mensagens de boas-vindas</strong>
-              <p>Mostrar mensagens de apresentação no painel.</p>
-            </div>
-
-            <input
-              v-model="preferencias.mensagensBoasVindas"
-              type="checkbox"
-              @change="salvarPreferencias"
-            />
-          </div>
-
-          <p v-if="mensagem" class="config-sucesso">{{ mensagem }}</p>
-        </section>
-
-        <section v-if="abaSelecionada === 'gerenciamento'" class="config-card">
-          <div class="config-titulo">
-            <div>
-              <h2>Gerenciamento</h2>
-              <p>Gerencie as preferências armazenadas neste navegador.</p>
-            </div>
-            <span class="config-icone">🛠️</span>
-          </div>
-
-          <div class="gerenciamento-item">
-            <div>
-              <strong>Restaurar preferências</strong>
-              <p>Voltar às opções iniciais de configuração do painel.</p>
-            </div>
-
-            <button class="botao-restaurar" @click="restaurarPreferencias">
-              Restaurar
-            </button>
-          </div>
-
-          <div class="gerenciamento-item">
-            <div>
-              <strong>Sair da conta</strong>
-              <p>Encerrar o acesso ao painel administrativo.</p>
-            </div>
-
-            <button class="botao-sair" @click="sair">
-              Sair
-            </button>
-          </div>
-        </section>
 
       </div>
-    </div>
+
+    </section>
+
+    <!-- Critérios de pontuação -->
+    <section class="config-card">
+
+      <div class="config-card-cabecalho">
+        <div class="config-icone">
+          <i class="bi bi-star"></i>
+        </div>
+
+        <div>
+          <h2>Critérios de pontuação</h2>
+          <p>Defina a quantidade de pontos por material reciclado.</p>
+        </div>
+      </div>
+
+      <form @submit.prevent="salvarConfiguracoes">
+
+        <div class="config-campo config-pontuacao">
+          <label>Pontos por quilo reciclado</label>
+
+          <div class="config-pontos-input">
+            <input
+              type="number"
+              min="1"
+              v-model.number="configuracoes.pontosPorKg"
+              required
+            />
+
+            <span>pontos / kg</span>
+          </div>
+
+          <small>
+            Os pontos são utilizados como critério de referência
+            para a pontuação dos descartes.
+          </small>
+        </div>
+
+        <div class="config-acoes">
+          <button type="submit" class="config-botao">
+            <i class="bi bi-check-lg"></i>
+            Salvar alterações
+          </button>
+        </div>
+
+      </form>
+
+    </section>
+
+    <!-- Informações da conta administrativa -->
+    <section class="config-card">
+
+      <div class="config-card-cabecalho">
+        <div class="config-icone">
+          <i class="bi bi-person-gear"></i>
+        </div>
+
+        <div>
+          <h2>Conta administrativa</h2>
+          <p>Informações do administrador conectado.</p>
+        </div>
+      </div>
+
+      <div class="config-grid">
+
+        <div class="config-campo">
+          <label>Nome do administrador</label>
+
+          <input
+            type="text"
+            :value="usuario.nome || 'Não informado'"
+            disabled
+          />
+        </div>
+
+        <div class="config-campo">
+          <label>E-mail</label>
+
+          <input
+            type="email"
+            :value="usuario.email || 'Não informado'"
+            disabled
+          />
+        </div>
+
+        <div class="config-campo">
+          <label>Tipo de conta</label>
+
+          <input
+            type="text"
+            value="Administrador"
+            disabled
+          />
+        </div>
+
+      </div>
+
+      <div class="config-aviso">
+        <i class="bi bi-info-circle"></i>
+        <span>
+          As informações da conta são exibidas conforme os dados
+          cadastrados no sistema.
+        </span>
+      </div>
+
+    </section>
+
   </div>
 </template>
 
 <script>
 import './styleConfiguracao.css'
-const CHAVE_CONFIGURACOES = 'configuracoesADM'
-
 export default {
   name: 'ConfiguracoesADM',
 
+  // Dados utilizados pela página
   data() {
     return {
-      abaSelecionada: 'condominio',
+      usuario: {},
 
-      abas: [
-        { id: 'condominio', nome: 'Condomínio', icone: '🏢' },
-        { id: 'perfil', nome: 'Perfil administrativo', icone: '👤' },
-        { id: 'preferencias', nome: 'Preferências', icone: '⚙️' },
-        { id: 'gerenciamento', nome: 'Gerenciamento', icone: '🛠️' }
+      mensagem: '',
+      tipoMensagem: 'sucesso',
+
+      novaCategoria: '',
+
+      // Dias disponíveis para a coleta
+      diasSemana: [
+        'Segunda-feira',
+        'Terça-feira',
+        'Quarta-feira',
+        'Quinta-feira',
+        'Sexta-feira',
+        'Sábado',
+        'Domingo'
       ],
 
-      administrador: {},
-      condominio: {
-        nome: '',
-        cnpj: ''
-      },
-
-      preferencias: {
-        notificacoesDescartes: true,
-        notificacoesResgates: true,
-        atualizacaoAutomatica: true,
-        mensagensBoasVindas: true
-      },
-
-      mensagem: ''
+      // Configurações iniciais
+      configuracoes: {
+        nomeCondominio: '',
+        endereco: '',
+        cidade: '',
+        telefone: '',
+        horarioColeta: '',
+        localDescarte: '',
+        diasColeta: [],
+        categorias: [
+          'Papel',
+          'Plástico',
+          'Vidro',
+          'Metal'
+        ],
+        pontosPorKg: 10
+      }
     }
   },
 
   methods: {
-    ler(chave, padrao) {
+
+    // Lê os dados armazenados no localStorage
+    lerDados(chave, padrao) {
       try {
         return JSON.parse(localStorage.getItem(chave)) ?? padrao
       } catch {
@@ -225,75 +387,96 @@ export default {
       }
     },
 
-    carregarDados() {
-      this.administrador = this.ler('usuarioLogado', {})
+    // Carrega as informações salvas
+    carregarConfiguracoes() {
 
-      this.condominio = {
-        nome:
-          this.administrador.condominio ||
-          this.administrador.nomeCondominio ||
-          'Não identificado',
+      // Recupera o administrador logado
+      this.usuario = this.lerDados('usuarioLogado', {})
 
-        cnpj: this.administrador.cnpj || ''
+      // Recupera as configurações anteriores
+      const dados = this.lerDados('configuracoesADM', {})
+
+      // Mantém os dados existentes e completa os campos
+      // que ainda não possuem informações
+      this.configuracoes = {
+        ...this.configuracoes,
+        ...dados
       }
 
-      const dadosSalvos = this.ler(CHAVE_CONFIGURACOES, null)
-
-      if (dadosSalvos) {
-        this.preferencias = {
-          ...this.preferencias,
-          ...dadosSalvos
-        }
+      // Utiliza o condomínio da conta quando ainda
+      // não existe um nome salvo nas configurações
+      if (!this.configuracoes.nomeCondominio) {
+        this.configuracoes.nomeCondominio =
+          this.usuario.nomeCondominio || ''
       }
     },
 
-    salvarPreferencias() {
-      localStorage.setItem(
-        CHAVE_CONFIGURACOES,
-        JSON.stringify(this.preferencias)
-      )
+    // Salva as configurações no navegador
+    salvarConfiguracoes() {
 
-      this.mensagem = 'Preferências salvas com sucesso!'
+      try {
 
-      window.setTimeout(() => {
-        this.mensagem = ''
-      }, 2500)
+        localStorage.setItem(
+          'configuracoesADM',
+          JSON.stringify(this.configuracoes)
+        )
+
+        // Avisa outras páginas que as configurações mudaram
+        window.dispatchEvent(
+          new Event('configuracoes-atualizadas')
+        )
+
+        this.mensagem = 'Configurações salvas com sucesso!'
+        this.tipoMensagem = 'sucesso'
+
+      } catch {
+
+        this.mensagem = 'Não foi possível salvar as configurações.'
+        this.tipoMensagem = 'erro'
+
+      }
     },
 
-    restaurarPreferencias() {
-      const confirmar = window.confirm(
-        'Deseja restaurar as preferências para os valores iniciais?'
+    // Adiciona uma nova categoria de material
+    adicionarCategoria() {
+
+      const categoria = this.novaCategoria.trim()
+
+      if (!categoria) return
+
+      // Evita categorias repetidas
+      const existe = this.configuracoes.categorias.some(
+        item => item.toLowerCase() === categoria.toLowerCase()
       )
 
-      if (!confirmar) return
-
-      this.preferencias = {
-        notificacoesDescartes: true,
-        notificacoesResgates: true,
-        atualizacaoAutomatica: true,
-        mensagensBoasVindas: true
+      if (existe) {
+        this.mensagem = 'Essa categoria já está cadastrada.'
+        this.tipoMensagem = 'erro'
+        return
       }
 
-      this.salvarPreferencias()
+      this.configuracoes.categorias.push(categoria)
+
+      this.novaCategoria = ''
+
+      // Salva a lista atualizada
+      this.salvarConfiguracoes()
     },
 
-    sair() {
-      const confirmar = window.confirm(
-        'Deseja realmente sair da conta?'
-      )
+    // Remove uma categoria da lista
+    removerCategoria(index) {
 
-      if (confirmar) {
-        this.$router.push('/login')
-      }
+      this.configuracoes.categorias.splice(index, 1)
+
+      // Salva a lista atualizada
+      this.salvarConfiguracoes()
     }
   },
 
+  // Executado quando a página é carregada
   mounted() {
-    this.carregarDados()
+    this.carregarConfiguracoes()
   }
 }
 </script>
 
-<style scoped>
-
-</style>

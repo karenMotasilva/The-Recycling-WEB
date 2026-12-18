@@ -40,7 +40,7 @@
         <span>Relatórios</span>
       </router-link>
 
-      <router-link to="/administrador/configuracoes">
+      <router-link to="/administrador/configuracao">
         <span class="adm-icone">⚙</span>
         <span>Configurações</span>
       </router-link>

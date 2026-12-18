@@ -1,22 +1,25 @@
-
 <template>
+
   <aside class="menu-lateral">
 
-    <div class="logo">
-      <h2>The Recycling</h2>
-      <p>PLATAFORMA DE RECICLAGEM</p>
-    </div>
+    <!-- Logo do projeto -->
+    <div>
+      <div class="teste">
+        <img
+          src="../assets/logo-marca.png"
+          alt="Ícone The Recycling"
+          class="logo-marca-Menu"
+        />
 
-    <!-- Identificação do usuário -->
-    <div class="usuario-menu">
-      <i class="bi bi-person-circle"></i>
-
-      <div>
-        <strong>{{ usuario.nome }}</strong>
-        <span>{{ usuario.tipoUsuario }}</span>
+        <img
+          src="../assets/logo-nome.png"
+          alt="The Recycling"
+          class="logo-nome-Menu"
+        />
       </div>
     </div>
 
+    <!-- Links de navegação -->
     <nav class="navegacao">
 
       <RouterLink to="/inicio">
@@ -46,6 +49,7 @@
 
     </nav>
 
+    <!-- Rodapé do menu com opção de sair -->
     <div class="menu-rodape">
       <RouterLink to="/login" @click="sair">
         <i class="bi bi-box-arrow-right"></i>
@@ -54,50 +58,67 @@
     </div>
 
   </aside>
+
 </template>
-<script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
 
-const usuario = ref({
-  nome: 'Usuário',
-  tipoUsuario: 'Morador'
-})
+<script>
+export default {
+  name: 'MenuLateral',
 
-
-function atualizarUsuario() {
-  const dados = localStorage.getItem('usuarioLogado')
-
-  if (dados) {
-    usuario.value = JSON.parse(dados)
-  } else {
-    usuario.value = {
-      nome: 'Usuário',
-      tipoUsuario: 'Morador'
+  // Dados utilizados pelo componente
+  data() {
+    return {
+      usuario: {
+        nome: 'Usuário',
+        tipoUsuario: 'Morador'
+      }
     }
+  },
+
+  methods: {
+
+    // Atualiza os dados do usuário com as informações salvas
+    atualizarUsuario() {
+      const dados = localStorage.getItem('usuarioLogado')
+
+      if (dados) {
+        this.usuario = JSON.parse(dados)
+      } else {
+        this.usuario = {
+          nome: 'Usuário',
+          tipoUsuario: 'Morador'
+        }
+      }
+    },
+
+    // Remove os dados do usuário ao sair da conta
+    sair() {
+      localStorage.removeItem('usuarioLogado')
+
+      // Avisa os outros componentes sobre a alteração
+      window.dispatchEvent(
+        new Event('usuario-atualizado')
+      )
+    }
+  },
+
+  // Executado quando o menu é carregado
+  mounted() {
+    this.atualizarUsuario()
+
+    // Escuta alterações nos dados do usuário
+    window.addEventListener(
+      'usuario-atualizado',
+      this.atualizarUsuario
+    )
+  },
+
+  // Remove o evento quando o componente é desmontado
+  beforeUnmount() {
+    window.removeEventListener(
+      'usuario-atualizado',
+      this.atualizarUsuario
+    )
   }
 }
-
-function sair() {
-  localStorage.removeItem('usuarioLogado')
-
-  window.dispatchEvent(
-    new Event('usuario-atualizado')
-  )
-}
-
-onMounted(() => {
-  atualizarUsuario()
-
-  window.addEventListener(
-    'usuario-atualizado',
-    atualizarUsuario
-  )
-})
-
-onUnmounted(() => {
-  window.removeEventListener(
-    'usuario-atualizado',
-    atualizarUsuario
-  )
-})
 </script>

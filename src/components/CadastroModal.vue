@@ -1,199 +1,3 @@
-<script setup>
-import { reactive, ref, computed, watch, onMounted, onUnmounted } from 'vue'
-
-const props = defineProps({
-  aberto: {
-    type: Boolean,
-    required: true
-  }
-})
-
-const emit = defineEmits(['fechar', 'cadastrado'])
-
-// Controla qual aba está selecionada no topo do modal ('usuario' | 'condominio' | 'administrador')
-const abaAtiva = ref('usuario')
-const condominiosDisponiveis = ref([])
-
-const form = reactive({
-  nome: '',
-  condominio: '',
-  cnpj: '',
-  email: '',
-  senha: '',
-  confirmarSenha: ''
-})
-
-const mostrarSenha = ref(false)
-const erro = ref('')
-
-// Carrega os condomínios já cadastrados (compatível com registros antigos em texto ou objeto)
-function carregarCondominios() {
-  const salvos = JSON.parse(localStorage.getItem('condominiosCadastrados') || '[]')
-  condominiosDisponiveis.value = salvos.map(item =>
-    typeof item === 'string' ? { nome: item, cnpj: '', responsavel: '' } : item
-  )
-}
-
-// Cruza o nome completo digitado na aba Administrador com o responsável cadastrado no condomínio
-const condominioVinculado = computed(() => {
-  const nomeDigitado = form.nome.trim().toLowerCase()
-  if (!nomeDigitado) return null
-
-  return (
-    condominiosDisponiveis.value.find(
-      item => item.responsavel && item.responsavel.trim().toLowerCase() === nomeDigitado
-    ) || null
-  )
-})
-
-// Formata o CNPJ automaticamente (00.000.000/0000-00)
-function formatarCnpj() {
-  const numeros = form.cnpj.replace(/\D/g, '').slice(0, 14)
-  form.cnpj = numeros
-    .replace(/^(\d{2})(\d)/, '$1.$2')
-    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
-    .replace(/\.(\d{3})(\d)/, '.$1/$2')
-    .replace(/(\d{4})(\d)/, '$1-$2')
-}
-
-function limparFormulario() {
-  form.nome = ''
-  form.condominio = ''
-  form.cnpj = ''
-  form.email = ''
-  form.senha = ''
-  form.confirmarSenha = ''
-  mostrarSenha.value = false
-  erro.value = ''
-}
-
-function trocarAba(novaAba) {
-  abaAtiva.value = novaAba
-  limparFormulario()
-}
-
-function fechar() {
-  abaAtiva.value = 'usuario'
-  limparFormulario()
-  emit('fechar')
-}
-
-// Valida os campos e envia o cadastro conforme o tipo da aba ativa
-function enviarCadastro() {
-  erro.value = ''
-
-  if (abaAtiva.value === 'condominio') {
-    const cnpjNumeros = form.cnpj.replace(/\D/g, '')
-    if (cnpjNumeros.length !== 14) {
-      erro.value = 'Informe um CNPJ válido com 14 dígitos.'
-      return
-    }
-  }
-
-  if (abaAtiva.value === 'administrador' && !condominioVinculado.value) {
-    erro.value = 'Nenhum condomínio encontrado para este nome. Informe o mesmo nome completo do responsável cadastrado no condomínio.'
-    return
-  }
-
-  if (form.senha.length < 6) {
-    erro.value = 'A senha precisa ter pelo menos 6 caracteres.'
-    return
-  }
-
-  if (form.senha !== form.confirmarSenha) {
-    erro.value = 'As senhas não conferem.'
-    return
-  }
-
-  const emailDigitado = form.email.trim()
-  const usuarios = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
-
-  if (usuarios.some(item => item.email === emailDigitado)) {
-    erro.value = 'Este e-mail já está cadastrado.'
-    return
-  }
-
-  if (abaAtiva.value === 'condominio') {
-    const nomeCondominio = form.condominio.trim()
-    const cnpjFormatado = form.cnpj.trim()
-
-    if (
-      condominiosDisponiveis.value.some(
-        item => item.nome.toLowerCase() === nomeCondominio.toLowerCase()
-      )
-    ) {
-      erro.value = 'Já existe um condomínio cadastrado com esse nome.'
-      return
-    }
-
-    if (
-      condominiosDisponiveis.value.some(
-        item => item.cnpj && item.cnpj === cnpjFormatado
-      )
-    ) {
-      erro.value = 'Já existe um condomínio cadastrado com esse CNPJ.'
-      return
-    }
-
-    const novoCondominio = {
-      nome: nomeCondominio,
-      cnpj: cnpjFormatado,
-      responsavel: form.nome.trim(),
-      email: emailDigitado
-    }
-
-    const listaAtualizada = [...condominiosDisponiveis.value, novoCondominio]
-    localStorage.setItem('condominiosCadastrados', JSON.stringify(listaAtualizada))
-    condominiosDisponiveis.value = listaAtualizada
-
-    emit('cadastrado', {
-      tipo: 'condominio',
-      nome: form.nome.trim(),
-      condominio: nomeCondominio,
-      cnpj: cnpjFormatado,
-      email: emailDigitado,
-      senha: form.senha
-    })
-  } else if (abaAtiva.value === 'administrador') {
-    emit('cadastrado', {
-      tipo: 'administrador',
-      nome: form.nome.trim(),
-      condominio: condominioVinculado.value.nome,
-      cnpj: condominioVinculado.value.cnpj || '',
-      email: emailDigitado,
-      senha: form.senha
-    })
-  } else {
-    emit('cadastrado', {
-      tipo: 'usuario',
-      nome: form.nome.trim(),
-      condominio: form.condominio.trim(),
-      email: emailDigitado,
-      senha: form.senha
-    })
-  }
-
-  abaAtiva.value = 'usuario'
-  limparFormulario()
-}
-
-function aoPressionarEsc(event) {
-  if (event.key === 'Escape' && props.aberto) fechar()
-}
-
-watch(() => props.aberto, (aberto) => {
-  if (aberto) {
-    carregarCondominios()
-  } else {
-    abaAtiva.value = 'usuario'
-    limparFormulario()
-  }
-})
-
-onMounted(() => window.addEventListener('keydown', aoPressionarEsc))
-onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
-</script>
-
 <template>
   <Teleport to="body">
     <Transition name="popup">
@@ -204,7 +8,7 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
           aria-modal="true"
           aria-labelledby="tituloCadastro"
         >
-          <!-- Abas superiores: Usuário / Condomínio / Administrador -->
+          <!-- Abas superiores: Usuário / Administrador -->
           <div class="modal-abas" role="tablist">
             <button
               type="button"
@@ -215,17 +19,6 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
               @click="trocarAba('usuario')"
             >
               Usuário
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              class="modal-aba"
-              :class="{ ativa: abaAtiva === 'condominio' }"
-              :aria-selected="abaAtiva === 'condominio'"
-              @click="trocarAba('condominio')"
-            >
-              Condomínio
             </button>
 
             <button
@@ -249,26 +42,20 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
                     :class="
                       abaAtiva === 'usuario'
                         ? 'bi bi-person-plus-fill'
-                        : abaAtiva === 'condominio'
-                          ? 'bi bi-building-add'
-                          : 'bi bi-shield-lock-fill'
+                        : 'bi bi-shield-lock-fill'
                     "
                   ></i>
                   {{
                     abaAtiva === 'usuario'
                       ? 'Cadastrar Usuário'
-                      : abaAtiva === 'condominio'
-                        ? 'Cadastrar Condomínio'
-                        : 'Cadastrar Administrador'
+                      : 'Cadastrar Administrador'
                   }}
                 </h3>
                 <p class="modal-subtitulo">
                   {{
                     abaAtiva === 'usuario'
                       ? 'Crie sua conta de morador para acompanhar seus pontos.'
-                      : abaAtiva === 'condominio'
-                        ? 'Cadastre o condomínio e o responsável na plataforma.'
-                        : 'Informe o nome completo do responsável cadastrado no condomínio.'
+                      : 'Selecione um condomínio existente ou cadastre um novo condomínio.'
                   }}
                 </p>
               </div>
@@ -285,69 +72,31 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
               <template v-if="abaAtiva === 'usuario'">
                 <div class="campo-formulario">
                   <label for="cad-nome">Nome completo <span class="campo-obrigatorio">*</span></label>
-                  <input id="cad-nome" v-model="form.nome" type="text" placeholder="Seu nome" required />
+                  <input
+                    id="cad-nome"
+                    v-model="form.nome"
+                    type="text"
+                    placeholder="Seu nome"
+                    required
+                  />
                 </div>
 
                 <div class="campo-formulario">
                   <label for="cad-condominio">Condomínio <span class="campo-obrigatorio">*</span></label>
-                  <input
-                    id="cad-condominio"
-                    v-model="form.condominio"
-                    type="text"
-                    list="lista-condominios"
-                    placeholder="Selecione ou digite o condomínio"
-                    required
-                  />
-                  <datalist id="lista-condominios">
+                  <select id="cad-condominio" v-model="form.condominio" required>
+                    <option value="" disabled>Selecione o condomínio</option>
                     <option
                       v-for="cond in condominiosDisponiveis"
                       :key="cond.cnpj || cond.nome"
                       :value="cond.nome"
-                    />
-                  </datalist>
+                    >
+                      {{ cond.nome }}
+                    </option>
+                  </select>
                 </div>
               </template>
 
-              <!-- Campos específicos da aba Condomínio -->
-              <template v-else-if="abaAtiva === 'condominio'">
-                <div class="campo-formulario">
-                  <label for="cad-nome-cond">Nome do condomínio <span class="campo-obrigatorio">*</span></label>
-                  <input
-                    id="cad-nome-cond"
-                    v-model="form.condominio"
-                    type="text"
-                    placeholder="Ex: Condomínio Jardim Verde"
-                    required
-                  />
-                </div>
-
-                <div class="campo-formulario">
-                  <label for="cad-cnpj">CNPJ <span class="campo-obrigatorio">*</span></label>
-                  <input
-                    id="cad-cnpj"
-                    v-model="form.cnpj"
-                    type="text"
-                    inputmode="numeric"
-                    maxlength="18"
-                    placeholder="00.000.000/0000-00"
-                    required
-                    @input="formatarCnpj"
-                  />
-                </div>
-
-                <div class="campo-formulario">
-                  <label for="cad-responsavel">Nome do responsável <span class="campo-obrigatorio">*</span></label>
-                  <input
-                    id="cad-responsavel"
-                    v-model="form.nome"
-                    type="text"
-                    placeholder="Nome completo do síndico ou administrador"
-                    required
-                  />
-                </div>
-              </template>
-
-              <!-- Campos específicos da aba Administrador -->
+              <!-- Campos específicos da aba Administrador (unificada com Condomínio) -->
               <template v-else>
                 <div class="campo-formulario">
                   <label for="cad-adm-nome">Nome completo <span class="campo-obrigatorio">*</span></label>
@@ -355,21 +104,61 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
                     id="cad-adm-nome"
                     v-model="form.nome"
                     type="text"
-                    placeholder="Mesmo nome completo cadastrado no condomínio"
+                    placeholder="Nome completo do síndico ou administrador"
                     required
                   />
-                  <small v-if="form.nome.trim().length >= 3 && condominioVinculado" class="vinculo-valido">
+                </div>
+
+                <div class="campo-formulario">
+                  <label for="cad-adm-condominio">Condomínio <span class="campo-obrigatorio">*</span></label>
+                  <select id="cad-adm-condominio" v-model="form.condominio" required>
+                    <option value="" disabled>Selecione o condomínio</option>
+                    <option
+                      v-for="cond in condominiosDisponiveis"
+                      :key="cond.cnpj || cond.nome"
+                      :value="cond.nome"
+                    >
+                      {{ cond.nome }}
+                    </option>
+                    <option value="_novo_">+ Cadastrar outro condomínio</option>
+                  </select>
+
+                  <small v-if="condominioSelecionado" class="vinculo-valido">
                     <i class="bi bi-building-check"></i>
-                    Condomínio vinculado: <strong>{{ condominioVinculado.nome }}</strong>
-                  </small>
-                  <small v-else-if="form.nome.trim().length >= 3" class="vinculo-invalido">
-                    <i class="bi bi-exclamation-circle"></i>
-                    Nenhum condomínio encontrado para este nome.
+                    Condomínio selecionado: <strong>{{ condominioSelecionado.nome }}</strong>
+                    <span v-if="condominioSelecionado.cnpj"> — CNPJ {{ condominioSelecionado.cnpj }}</span>
                   </small>
                 </div>
+
+                <template v-if="cadastrandoNovoCondominio">
+                  <div class="campo-formulario">
+                    <label for="cad-nome-cond">Nome do novo condomínio <span class="campo-obrigatorio">*</span></label>
+                    <input
+                      id="cad-nome-cond"
+                      v-model="form.novoCondominio"
+                      type="text"
+                      placeholder="Ex: Condomínio Jardim Verde"
+                      required
+                    />
+                  </div>
+
+                  <div class="campo-formulario">
+                    <label for="cad-cnpj">CNPJ <span class="campo-obrigatorio">*</span></label>
+                    <input
+                      id="cad-cnpj"
+                      v-model="form.cnpj"
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="18"
+                      placeholder="00.000.000/0000-00"
+                      required
+                      @input="formatarCnpj"
+                    />
+                  </div>
+                </template>
               </template>
 
-              <!-- Campos comuns às três abas -->
+              <!-- Campos comuns às duas abas -->
               <div class="campo-formulario">
                 <label for="cad-email">E-mail <span class="campo-obrigatorio">*</span></label>
                 <input
@@ -428,3 +217,327 @@ onUnmounted(() => window.removeEventListener('keydown', aoPressionarEsc))
     </Transition>
   </Teleport>
 </template>
+
+<script>
+const CHAVE_CONDOMINIOS = 'condominiosCadastrados'
+
+const CONDOMINIOS_PADRAO = [
+  'Condomínio Jardim das Flores',
+  'Condomínio Parque Verde',
+  'Condomínio Vista Bela',
+  'Condomínio Solar das Palmeiras'
+]
+
+export default {
+  name: 'CadastroModal',
+
+  props: {
+    aberto: {
+      type: Boolean,
+      required: true
+    }
+  },
+
+  emits: ['fechar', 'cadastrado'],
+
+  data() {
+    return {
+      // Controla qual aba está selecionada no topo do modal ('usuario' | 'administrador')
+      abaAtiva: 'usuario',
+      condominiosDisponiveis: [],
+
+      form: {
+        nome: '',
+        condominio: '',
+        novoCondominio: '',
+        cnpj: '',
+        email: '',
+        senha: '',
+        confirmarSenha: ''
+      },
+
+      mostrarSenha: false,
+      erro: ''
+    }
+  },
+
+  computed: {
+    cadastrandoNovoCondominio() {
+      return this.abaAtiva === 'administrador' && this.form.condominio === '_novo_'
+    },
+
+    condominioSelecionado() {
+      if (!this.form.condominio || this.form.condominio === '_novo_') {
+        return null
+      }
+
+      return (
+        this.condominiosDisponiveis.find(
+          item => item.nome === this.form.condominio
+        ) || null
+      )
+    }
+  },
+
+  watch: {
+    aberto(estaAberto) {
+      if (estaAberto) {
+        this.carregarCondominios()
+      } else {
+        this.abaAtiva = 'usuario'
+        this.limparFormulario()
+      }
+    },
+
+    'form.condominio'(valor) {
+      if (valor !== '_novo_') {
+        this.form.novoCondominio = ''
+        this.form.cnpj = ''
+      }
+    }
+  },
+
+  methods: {
+    // Carrega os condomínios padrão mesclados com os salvos no localStorage (texto ou objeto)
+    carregarCondominios() {
+      let salvos = []
+      try {
+        const bruto = JSON.parse(localStorage.getItem(CHAVE_CONDOMINIOS) || '[]')
+        salvos = Array.isArray(bruto) ? bruto : []
+      } catch {
+        salvos = []
+      }
+
+      const mapa = new Map()
+
+      CONDOMINIOS_PADRAO.forEach(nome => {
+        mapa.set(nome.trim().toLowerCase(), {
+          nome,
+          cnpj: '',
+          responsavel: '',
+          email: ''
+        })
+      })
+
+      salvos.forEach(item => {
+        const obj =
+          typeof item === 'string'
+            ? { nome: item.trim(), cnpj: '', responsavel: '', email: '' }
+            : {
+                nome: String(item?.nome || '').trim(),
+                cnpj: item?.cnpj || '',
+                responsavel: item?.responsavel || '',
+                email: item?.email || ''
+              }
+
+        if (!obj.nome) return
+
+        const chave = obj.nome.toLowerCase()
+        if (mapa.has(chave)) {
+          const existente = mapa.get(chave)
+          mapa.set(chave, {
+            ...existente,
+            cnpj: obj.cnpj || existente.cnpj,
+            responsavel: obj.responsavel || existente.responsavel,
+            email: obj.email || existente.email
+          })
+        } else {
+          mapa.set(chave, obj)
+        }
+      })
+
+      this.condominiosDisponiveis = Array.from(mapa.values())
+    },
+
+    // Formata o CNPJ automaticamente (00.000.000/0000-00)
+    formatarCnpj() {
+      const numeros = this.form.cnpj.replace(/\D/g, '').slice(0, 14)
+      this.form.cnpj = numeros
+        .replace(/^(\d{2})(\d)/, '$1.$2')
+        .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+        .replace(/\.(\d{3})(\d)/, '.$1/$2')
+        .replace(/(\d{4})(\d)/, '$1-$2')
+    },
+
+    limparFormulario() {
+      this.form.nome = ''
+      this.form.condominio = ''
+      this.form.novoCondominio = ''
+      this.form.cnpj = ''
+      this.form.email = ''
+      this.form.senha = ''
+      this.form.confirmarSenha = ''
+      this.mostrarSenha = false
+      this.erro = ''
+    },
+
+    trocarAba(novaAba) {
+      this.abaAtiva = novaAba
+      this.limparFormulario()
+    },
+
+    fechar() {
+      this.abaAtiva = 'usuario'
+      this.limparFormulario()
+      this.$emit('fechar')
+    },
+
+    // Valida os campos e envia o cadastro conforme a aba ativa
+    enviarCadastro() {
+      this.erro = ''
+
+      const nome = this.form.nome.trim()
+      const emailDigitado = this.form.email.trim().toLowerCase()
+
+      if (!nome) {
+        this.erro = 'Informe seu nome completo.'
+        return
+      }
+
+      if (!this.form.condominio) {
+        this.erro = 'Selecione um condomínio.'
+        return
+      }
+
+      if (this.cadastrandoNovoCondominio) {
+        if (!this.form.novoCondominio.trim()) {
+          this.erro = 'Informe o nome do novo condomínio.'
+          return
+        }
+
+        const cnpjNumeros = this.form.cnpj.replace(/\D/g, '')
+        if (cnpjNumeros.length !== 14) {
+          this.erro = 'Informe um CNPJ válido com 14 dígitos.'
+          return
+        }
+      }
+
+      if (this.form.senha.length < 6) {
+        this.erro = 'A senha precisa ter pelo menos 6 caracteres.'
+        return
+      }
+
+      if (this.form.senha !== this.form.confirmarSenha) {
+        this.erro = 'As senhas não conferem.'
+        return
+      }
+
+      let usuarios = []
+      try {
+        const bruto = JSON.parse(localStorage.getItem('usuariosCadastrados') || '[]')
+        usuarios = Array.isArray(bruto) ? bruto : []
+      } catch {
+        usuarios = []
+      }
+
+      if (
+        usuarios.some(
+          item => String(item.email || '').trim().toLowerCase() === emailDigitado
+        )
+      ) {
+        this.erro = 'Este e-mail já está cadastrado.'
+        return
+      }
+
+      if (this.abaAtiva === 'administrador') {
+        if (this.cadastrandoNovoCondominio) {
+          const nomeCondominio = this.form.novoCondominio.trim()
+          const cnpjFormatado = this.form.cnpj.trim()
+          const cnpjNumeros = cnpjFormatado.replace(/\D/g, '')
+
+          if (
+            this.condominiosDisponiveis.some(
+              item => item.nome.toLowerCase() === nomeCondominio.toLowerCase()
+            )
+          ) {
+            this.erro = 'Já existe um condomínio cadastrado com esse nome.'
+            return
+          }
+
+          if (
+            this.condominiosDisponiveis.some(
+              item => item.cnpj && item.cnpj.replace(/\D/g, '') === cnpjNumeros
+            )
+          ) {
+            this.erro = 'Já existe um condomínio cadastrado com esse CNPJ.'
+            return
+          }
+
+          const novoCondominio = {
+            nome: nomeCondominio,
+            cnpj: cnpjFormatado,
+            responsavel: nome,
+            email: emailDigitado
+          }
+
+          const listaAtualizada = [...this.condominiosDisponiveis, novoCondominio]
+          localStorage.setItem(CHAVE_CONDOMINIOS, JSON.stringify(listaAtualizada))
+          this.condominiosDisponiveis = listaAtualizada
+
+          this.$emit('cadastrado', {
+            tipo: 'administrador',
+            tipoUsuario: 'Administrador',
+            nome,
+            condominio: nomeCondominio,
+            nomeCondominio,
+            cnpj: cnpjFormatado,
+            email: emailDigitado,
+            senha: this.form.senha
+          })
+        } else {
+          const condominioObj = this.condominioSelecionado
+          if (!condominioObj) {
+            this.erro = 'Selecione um condomínio válido.'
+            return
+          }
+
+          this.$emit('cadastrado', {
+            tipo: 'administrador',
+            tipoUsuario: 'Administrador',
+            nome,
+            condominio: condominioObj.nome,
+            nomeCondominio: condominioObj.nome,
+            cnpj: condominioObj.cnpj || '',
+            email: emailDigitado,
+            senha: this.form.senha
+          })
+        }
+      } else {
+        const condominioObj = this.condominioSelecionado
+        if (!condominioObj) {
+          this.erro = 'Selecione um condomínio cadastrado na lista.'
+          return
+        }
+
+        this.$emit('cadastrado', {
+          tipo: 'usuario',
+          tipoUsuario: 'Morador',
+          nome,
+          condominio: condominioObj.nome,
+          nomeCondominio: condominioObj.nome,
+          email: emailDigitado,
+          senha: this.form.senha
+        })
+      }
+
+      this.abaAtiva = 'usuario'
+      this.limparFormulario()
+    },
+
+    aoPressionarEsc(event) {
+      if (event.key === 'Escape' && this.aberto) {
+        this.fechar()
+      }
+    }
+  },
+
+  mounted() {
+    this.carregarCondominios()
+    window.addEventListener('keydown', this.aoPressionarEsc)
+  },
+
+  beforeUnmount() {
+    window.removeEventListener('keydown', this.aoPressionarEsc)
+  }
+}
+</script>
